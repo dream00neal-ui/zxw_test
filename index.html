@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「智能体意图路由」原型 · 中项网CRM AI助手</title>
+<style>
+/* ========== 基础 ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --navy:#16305e; --blue:#2563c9; --line:#e8edf4; --bg:#eef1f6;
+  --c-contact:#2563c9; --c-project:#1c8f4e; --c-bid:#d97b00;
+  --c-company:#7a4fd0; --c-analysis:#0e8f8f; --c-chat:#5a6b85;
+}
+body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:var(--bg); color:#1f2d3d; font-size:14px; padding-top:52px; }
+a { text-decoration:none; color:var(--blue); }
+.wrap { max-width:1180px; margin:0 auto; padding:20px 16px 60px; }
+
+/* ========== 顶栏 ========== */
+.topbar { position:fixed; top:0; left:0; right:0; height:52px; z-index:200; background:var(--navy); color:#fff; display:flex; align-items:center; gap:14px; padding:0 20px; }
+.topbar .tb-title { font-size:15px; font-weight:600; white-space:nowrap; }
+.tb-tabs { display:flex; gap:8px; margin-left:12px; }
+.tb-tabs button { background:rgba(255,255,255,.12); color:#dce6f7; border:1px solid rgba(255,255,255,.25); padding:5px 14px; border-radius:4px; cursor:pointer; font-size:13px; }
+.tb-tabs button.on { background:#fff; color:var(--navy); font-weight:600; }
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:12px; color:#a9bce0; }
+
+.page { display:none; }
+.page.on { display:block; }
+.card { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); padding:22px 26px; margin-bottom:16px; }
+.sec-title { font-size:16px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.sec-title::before { content:''; width:4px; height:16px; background:var(--blue); border-radius:2px; }
+.sec-title .note { font-size:12px; font-weight:400; color:#98a5bb; }
+.footer-note { text-align:center; color:#a5b0c4; font-size:12px; margin-top:18px; line-height:1.8; }
+.hl-red { color:#dc2626; font-weight:600; }
+.hl-green { color:#1c8f4e; font-weight:600; }
+.mono { font-family:Menlo,Consolas,monospace; font-size:12px; }
+
+/* ========== P1 问题与方案 ========== */
+.hero-quote { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); padding:18px 26px; margin-bottom:16px; font-size:14px; color:#33455f; line-height:1.9; }
+.hero-quote b { color:var(--navy); }
+.ba-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.ba-card { border-radius:8px; overflow:hidden; box-shadow:0 2px 12px rgba(22,48,94,.10); background:#fff; display:flex; flex-direction:column; }
+.ba-head { padding:12px 18px; font-size:15px; font-weight:700; }
+.ba-card.bad .ba-head { background:#fdf1f0; color:#b23a34; border-bottom:1px solid #f3d6d4; }
+.ba-card.good .ba-head { background:#edf9f1; color:#177245; border-bottom:1px solid #cbe9d6; }
+.ba-body { padding:16px 18px; flex:1; font-size:13px; }
+.ba-q { background:#f4f6fa; border-radius:6px; padding:8px 12px; font-size:13px; color:#33455f; margin-bottom:12px; }
+.ba-q .u { font-size:11px; color:#98a5bb; margin-right:6px; }
+.ba-sec { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:5px; margin-bottom:6px; font-size:13px; }
+.ba-sec .cnt { margin-left:auto; font-size:12px; color:#7c8aa5; }
+.ba-sec.rel { background:#edf9f1; }
+.ba-sec.irr { background:#f4f6fa; color:#8b99b0; }
+.ba-sec .mk { font-size:12px; width:16px; text-align:center; }
+.ba-sec.none { background:#fbfbfc; color:#b3bdd0; border:1px dashed #e3e9f2; }
+.ba-flow { background:#f0f6ff; border:1px solid #d3e2f7; border-radius:6px; padding:10px 12px; margin-bottom:12px; line-height:1.9; font-size:13px; color:#33455f; }
+.ba-flow b { color:var(--blue); }
+.ba-stats { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.ba-stat { background:#f4f6fa; border-radius:5px; padding:6px 10px; font-size:12px; color:#5a6b85; }
+.ba-stat b { display:block; font-size:15px; color:var(--navy); }
+.ba-card.bad .ba-stat b { color:#b23a34; }
+.ba-card.good .ba-stat b { color:#177245; }
+.ba-pain { margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12.5px; line-height:1.9; color:#5a6b85; }
+
+.metric-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:16px; }
+.metric { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); padding:16px 18px; text-align:center; }
+.metric .m-lab { font-size:12px; color:#7c8aa5; margin-bottom:6px; }
+.metric .m-val { font-size:17px; font-weight:700; color:var(--navy); }
+.metric .m-val .to { color:#b3bdd0; font-weight:400; margin:0 4px; }
+.metric .m-val .new { color:#177245; }
+
+/* 架构图 */
+.arch-row { display:flex; align-items:stretch; gap:0; }
+.arch-box { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 18px; flex:1; }
+.arch-box .ab-t { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+.arch-box .ab-d { font-size:12.5px; color:#5a6b85; line-height:1.8; }
+.arch-lab { width:74px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f4f6fa; border-radius:8px 0 0 8px; border:1px solid var(--line); border-right:none; color:var(--navy); font-size:12px; font-weight:700; padding:8px 4px; text-align:center; }
+.arch-arrow { text-align:center; color:#b3c4e0; font-size:16px; line-height:1; margin:6px 0; }
+.route-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:6px; }
+.route-cell { border:1px solid var(--line); border-top:3px solid var(--rc,#2563c9); border-radius:6px; padding:9px 12px; background:#fff; }
+.route-cell .rc-i { font-size:13px; font-weight:700; color:var(--navy); }
+.route-cell .rc-db { font-size:12px; margin-top:3px; }
+.route-cell .rc-db b { color:#33455f; }
+.route-cell .rc-form { font-size:11px; color:#98a5bb; margin-top:3px; }
+
+/* 设计原则 */
+.pr-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.pr { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); padding:16px 18px; }
+.pr .pr-t { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+.pr .pr-n { width:20px; height:20px; border-radius:50%; background:var(--blue); color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pr .pr-d { font-size:12.5px; color:#5a6b85; line-height:1.8; }
+
+/* ========== P2 互动演示 ========== */
+.demo-ctl { background:#fffbe8; border:1px dashed #e3c96b; border-radius:6px; padding:8px 12px; margin-bottom:14px; display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#8a6d1a; line-height:1.7; }
+.demo-ctl .tag { background:#e3c96b; color:#fff; border-radius:3px; padding:1px 7px; flex-shrink:0; font-size:11px; margin-top:2px; }
+.demo-layout { display:grid; grid-template-columns:1fr 322px; gap:16px; align-items:start; }
+.chat-frame { display:grid; grid-template-columns:168px 1fr; background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); overflow:hidden; min-height:660px; }
+.chat-side { background:#f7f9fc; border-right:1px solid var(--line); padding:12px 10px; font-size:12px; }
+.cs-h { display:flex; align-items:center; justify-content:space-between; color:#7c8aa5; padding:2px 4px 10px; font-size:12px; }
+.cs-h .clear { color:#98a5bb; cursor:pointer; }
+.cs-h .clear:hover { color:#dc2626; }
+.cs-grp { color:#98a5bb; font-size:11px; padding:8px 4px 4px; }
+.cs-item { padding:7px 8px; border-radius:5px; color:#33455f; cursor:pointer; line-height:1.5; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.cs-item:hover { background:#eef3fb; }
+.cs-item.on { background:#e8f1ff; color:var(--blue); font-weight:600; }
+.chat-main { display:flex; flex-direction:column; min-width:0; }
+.ch-head { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:#fafbfd; }
+.ch-logo { width:26px; height:26px; border-radius:6px; background:linear-gradient(135deg,#2563c9,#7a4fd0); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.ch-name { font-size:14px; font-weight:700; color:var(--navy); }
+.ch-sub { font-size:11px; color:#98a5bb; }
+.ch-new { margin-left:auto; font-size:12px; color:var(--blue); border:1px solid #bcd4f5; border-radius:4px; padding:3px 10px; cursor:pointer; background:#fff; }
+.ch-new:hover { background:var(--blue); color:#fff; }
+.msg-list { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:14px; max-height:520px; background:#f7f9fc; }
+.msg { display:flex; gap:8px; }
+.msg.user { justify-content:flex-end; }
+.msg.user .bubble { background:var(--blue); color:#fff; border-radius:10px 10px 2px 10px; padding:9px 13px; font-size:13px; max-width:78%; line-height:1.6; }
+.msg.ai { align-items:flex-start; }
+.ai-avatar { width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#2563c9,#7a4fd0); color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ai-content { max-width:calc(100% - 36px); min-width:0; }
+.trace { background:#f7faff; border:1px solid #dbe6f5; border-radius:8px; margin-bottom:8px; font-size:12.5px; }
+.trace summary { cursor:pointer; padding:7px 12px; font-weight:600; color:#33455f; list-style:none; font-size:12.5px; user-select:none; }
+.trace summary::-webkit-details-marker { display:none; }
+.trace summary::before { content:'▸'; margin-right:6px; color:#98a5bb; display:inline-block; transition:transform .15s; }
+.trace[open] summary::before { transform:rotate(90deg); }
+.trace-body { padding:4px 12px 10px; }
+.tr-line { padding:3px 0; color:#5a6b85; line-height:1.7; border-top:1px dashed #e8eef8; }
+.tr-line:first-child { border-top:none; }
+.tr-line b { color:var(--navy); }
+.tr-line .ok { color:#177245; }
+.tr-line .bad { color:#b23a34; }
+.tr-line .skip { color:#98a5bb; }
+.conf-pill { background:#edf9f1; color:#177245; border-radius:9px; padding:1px 8px; font-size:11px; margin-left:4px; }
+.conf-pill.low { background:#fdf1f0; color:#b23a34; }
+
+/* 结果区块 */
+.res-sec { background:#fff; border:1px solid var(--line); border-top:3px solid var(--sec,#2563c9); border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+.sec-contact { --sec:var(--c-contact); } .sec-project { --sec:var(--c-project); }
+.sec-bid { --sec:var(--c-bid); } .sec-company { --sec:var(--c-company); }
+.sec-analysis { --sec:var(--c-analysis); } .sec-clarify { --sec:#d97b00; } .sec-none { --sec:#c3ccd9; }
+.res-h { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:10px; }
+.res-h .res-cnt { font-size:11px; font-weight:400; color:#7c8aa5; background:#f4f6fa; border-radius:9px; padding:1px 8px; }
+.res-h .rel-tag { font-size:11px; font-weight:400; border-radius:3px; padding:1px 7px; }
+.rel-tag.yes { background:#edf9f1; color:#177245; }
+.rel-tag.no { background:#fdf1f0; color:#b23a34; }
+.mini-btn { font-size:11px; color:var(--blue); border:1px solid #bcd4f5; border-radius:4px; padding:1px 9px; cursor:pointer; background:#fff; margin-left:4px; }
+.mini-btn:hover { background:var(--blue); color:#fff; }
+.filter-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.f-chip { font-size:11px; background:#eef3fb; color:var(--blue); border-radius:3px; padding:2px 8px; }
+.ct-cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ct-card { border:1px solid var(--line); border-radius:6px; padding:9px 11px; background:#fff; }
+.ct-card .ct-top { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.ct-card .ct-n { font-size:13px; font-weight:700; color:var(--navy); }
+.ct-card .ct-role { font-size:11px; background:#eef3fb; color:var(--blue); border-radius:3px; padding:1px 7px; }
+.ct-card .ct-phone { font-size:13px; color:var(--blue); font-weight:600; letter-spacing:.5px; margin-bottom:3px; }
+.ct-card .ct-meta { font-size:11px; color:#98a5bb; line-height:1.6; }
+.res-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.res-table th { background:#f7f9fc; color:#5a6b85; font-weight:600; text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.res-table td { padding:7px 10px; border-bottom:1px solid #eef2f7; color:#33455f; line-height:1.5; vertical-align:top; }
+.res-table tr:last-child td { border-bottom:none; }
+.res-table td.amt { white-space:nowrap; color:#b26a00; }
+.res-table td.loc, .res-table td.dt { white-space:nowrap; color:#7c8aa5; }
+.zb-type { font-size:11px; padding:1px 8px; border-radius:3px; white-space:nowrap; }
+.zb-type.g { background:#e8f1ff; color:var(--blue); }
+.zb-type.j { background:#e8f7ef; color:#1c8f4e; }
+.kv-grid2 { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.kv2 { display:flex; border-bottom:1px solid #eef2f7; border-right:1px solid #eef2f7; font-size:12px; }
+.kv2:nth-child(3n) { border-right:none; }
+.kv2 .k { width:104px; background:#fafbfd; color:#7c8aa5; padding:7px 10px; flex-shrink:0; }
+.kv2 .v { padding:7px 10px; color:#33455f; line-height:1.6; }
+.kv2.wide { grid-column:1 / -1; border-right:none; }
+.co-cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.co-card { border:1px solid var(--line); border-radius:6px; padding:9px 11px; }
+.co-card .co-n { font-size:13px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+.co-card .co-l { font-size:11px; color:#98a5bb; line-height:1.6; }
+.ana-meta { font-size:11px; color:#98a5bb; margin-bottom:8px; }
+.ana-sum { font-size:13px; color:#33455f; line-height:1.8; background:#f0faf8; border:1px solid #cdeee9; border-radius:6px; padding:8px 12px; margin-bottom:8px; }
+.ana-sum b { color:#0e8f8f; }
+.ana-list { padding-left:18px; font-size:12.5px; color:#33455f; line-height:1.9; }
+.ana-list li { margin-bottom:3px; }
+.ana-src { font-size:11px; color:#98a5bb; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); }
+.res-foot-sug { margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); font-size:12px; color:#7c8aa5; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.sug { font-size:12px; color:var(--blue); background:#eef3fb; border-radius:12px; padding:2px 11px; cursor:pointer; }
+.sug:hover { background:var(--blue); color:#fff; }
+.clar-q { font-size:13px; color:#33455f; line-height:1.8; margin-bottom:10px; }
+.clar-opts { display:flex; gap:8px; flex-wrap:wrap; }
+.clar-opt { font-size:12.5px; border:1px solid #bcd4f5; color:var(--blue); border-radius:6px; padding:6px 14px; cursor:pointer; background:#fff; }
+.clar-opt:hover { background:var(--blue); color:#fff; }
+.res-emptyline { font-size:12px; color:#98a5bb; padding:4px 0 2px; }
+.degrade { background:#fff7e8; border:1px solid #f5dfb8; border-radius:6px; padding:10px 12px; font-size:12.5px; color:#8a6d1a; line-height:1.9; }
+.degrade .sug { color:#b26a00; background:#fff; border:1px solid #f0dcae; }
+.degrade .sug:hover { background:#b26a00; color:#fff; }
+.multi-badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:#fff; border-radius:4px; padding:2px 10px; margin-bottom:6px; }
+.chat-reply { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; font-size:13px; color:#33455f; line-height:1.9; }
+.chat-reply ul { padding-left:18px; margin-top:4px; }
+.chat-reply li { margin-bottom:2px; }
+
+/* 输入区 */
+.chip-row { display:flex; gap:7px; flex-wrap:wrap; padding:10px 14px 0; }
+.chip-demo { font-size:12px; border:1px solid #d5dfec; background:#fff; color:#33455f; border-radius:14px; padding:3px 11px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+.chip-demo:hover { border-color:var(--blue); color:var(--blue); background:#f7faff; }
+.chip-demo .dot { width:7px; height:7px; border-radius:50%; background:var(--dc,#2563c9); }
+.chip-demo.strong { background:#fff7e8; border-color:#f0dcae; color:#8a6d1a; }
+.input-row { display:flex; gap:10px; align-items:center; padding:12px 14px 14px; }
+.input-row input { flex:1; border:1px solid #d5dfec; border-radius:6px; padding:9px 12px; font-size:13px; outline:none; }
+.input-row input:focus { border-color:var(--blue); }
+.send-btn { background:linear-gradient(135deg,#2563c9,#7a4fd0); color:#fff; border:none; border-radius:6px; padding:9px 20px; font-size:13px; cursor:pointer; white-space:nowrap; }
+.send-btn:disabled { opacity:.5; cursor:not-allowed; }
+.typing-dots { display:inline-flex; gap:4px; padding:6px 2px; }
+.typing-dots i { width:6px; height:6px; background:#b3c4e0; border-radius:50%; animation:blink 1.2s infinite; }
+.typing-dots i:nth-child(2) { animation-delay:.2s; } .typing-dots i:nth-child(3) { animation-delay:.4s; }
+@keyframes blink { 0%,80%,100%{opacity:.25;} 40%{opacity:1;} }
+
+/* 路由监控 */
+.monitor { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); position:sticky; top:66px; overflow:hidden; }
+.mon-head { padding:12px 16px; border-bottom:1px solid var(--line); background:#fafbfd; }
+.mon-head .t { font-size:13.5px; font-weight:700; color:var(--navy); }
+.mon-head .s { font-size:11px; color:#98a5bb; margin-top:2px; }
+.mode-switch { display:flex; gap:6px; margin-top:9px; }
+.mode-switch button { flex:1; font-size:12px; padding:4px 0; border-radius:4px; border:1px solid #d5dfec; background:#fff; color:#5a6b85; cursor:pointer; }
+.mode-switch button.on-new { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+.mode-switch button.on-old { background:#b23a34; border-color:#b23a34; color:#fff; font-weight:600; }
+.mon-body { padding:14px 16px; font-size:12px; }
+.mon-empty { color:#b3bdd0; text-align:center; padding:30px 10px; line-height:2; font-size:12px; }
+.mon-step { margin-bottom:12px; }
+.mon-k { display:inline-block; font-size:11px; font-weight:700; color:var(--navy); background:#eef3fb; border-radius:3px; padding:1px 8px; margin-bottom:6px; }
+.mon-v { color:#33455f; line-height:1.7; word-break:break-all; padding-left:2px; }
+.int-chip { display:inline-flex; align-items:center; gap:5px; border-radius:3px; padding:2px 9px; font-size:12px; font-weight:700; color:#fff; background:var(--ic,#2563c9); }
+.conf-bar { height:6px; background:#eef2f7; border-radius:3px; margin-top:5px; overflow:hidden; }
+.conf-bar i { display:block; height:100%; background:linear-gradient(90deg,#2563c9,#1c8f4e); border-radius:3px; transition:width .5s; }
+.slot-chips { display:flex; gap:5px; flex-wrap:wrap; }
+.slot { font-size:11px; background:#f4f6fa; color:#33455f; border:1px solid #e3e9f2; border-radius:3px; padding:1px 7px; }
+.db-row { display:flex; align-items:center; gap:7px; padding:4px 0; border-bottom:1px dashed #eef2f7; }
+.db-row:last-child { border-bottom:none; }
+.db-dot { width:8px; height:8px; border-radius:50%; background:#dbe2ec; flex-shrink:0; }
+.db-row.hit .db-dot { box-shadow:0 0 0 3px rgba(28,143,78,.15); }
+.db-name { font-size:12px; color:#5a6b85; flex:1; }
+.db-row.hit .db-name { color:var(--navy); font-weight:600; }
+.db-st { font-size:11px; color:#c3ccd9; }
+.db-row.hit .db-st { color:#1c8f4e; font-weight:600; }
+.mon-sum { background:#f4f6fa; border-radius:6px; padding:8px 10px; color:#5a6b85; line-height:1.7; }
+.mon-sum b { color:var(--navy); }
+.mon-sum.oldsum { background:#fdf1f0; }
+.mon-sum.oldsum b { color:#b23a34; }
+
+/* ========== P3 路由规则 ========== */
+.spec table { border-collapse:collapse; width:100%; font-size:12.5px; }
+.spec th, .spec td { border:1px solid #e3e9f2; padding:8px 11px; text-align:left; color:#33455f; line-height:1.7; vertical-align:top; }
+.spec th { background:#fafbfd; color:var(--navy); white-space:nowrap; }
+.spec td .it-chip { display:inline-block; font-size:11px; color:#fff; border-radius:3px; padding:1px 8px; margin-right:2px; }
+.spec h2 { font-size:16px; color:var(--navy); margin:24px 0 12px; }
+.spec h2:first-child { margin-top:0; }
+.spec p, .spec li { font-size:13px; color:#33455f; line-height:1.9; }
+.spec ul { padding-left:20px; }
+.conf-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.conf-card { border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+.conf-card .cf-band { font-size:15px; font-weight:700; color:var(--navy); padding-bottom:8px; margin-bottom:8px; border-bottom:2px solid var(--cc); }
+.conf-card .cf-act { font-size:13px; font-weight:700; margin-bottom:6px; color:var(--cc); }
+.conf-card .cf-d { font-size:12.5px; color:#5a6b85; line-height:1.8; }
+.impl-box { background:#f7faff; border:1px solid #dbe6f5; border-radius:8px; padding:14px 18px; }
+.impl-box li { margin-bottom:4px; }
+.impl-box .mono { background:#eef2f7; border-radius:3px; padding:1px 6px; }
+
+/* ========== P4 边界与多轮 ========== */
+.edge-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.edge { background:#fff; border-radius:8px; box-shadow:0 2px 12px rgba(22,48,94,.10); padding:16px 18px; display:flex; flex-direction:column; }
+.edge .eg-t { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+.edge .eg-q { font-size:12px; background:#f4f6fa; border-radius:5px; padding:5px 10px; color:#5a6b85; margin-bottom:8px; }
+.edge .eg-d { font-size:12.5px; color:#33455f; line-height:1.8; flex:1; }
+.edge .eg-d b { color:#177245; }
+.edge .eg-btn { margin-top:12px; align-self:flex-start; font-size:12px; color:#fff; background:var(--blue); border:none; border-radius:5px; padding:6px 14px; cursor:pointer; }
+.edge .eg-btn:hover { background:#1d4fa8; }
+.mem-list { font-size:13px; color:#33455f; line-height:2; }
+
+@media (max-width:1020px) {
+  .demo-layout { grid-template-columns:1fr; }
+  .monitor { position:static; }
+  .ba-grid, .pr-grid, .edge-grid, .conf-grid, .metric-strip { grid-template-columns:1fr; }
+  .route-grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:760px) {
+  .chat-frame { grid-template-columns:1fr; }
+  .chat-side { display:none; }
+  .kv-grid2 { grid-template-columns:1fr; }
+  .kv2:nth-child(3n) { border-right:1px solid #eef2f7; }
+  .kv2 { border-right:1px solid #eef2f7; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 顶栏 ═══════════ -->
+<div class="topbar">
+  <span class="tb-title">「智能体意图路由」原型</span>
+  <div class="tb-tabs">
+    <button class="on" data-page="pg-plan">问题与方案</button>
+    <button data-page="pg-demo">互动演示</button>
+    <button data-page="pg-rules">路由规则</button>
+    <button data-page="pg-edge">边界与多轮</button>
+  </div>
+  <div class="tb-right">中项网CRM · AI助手 &nbsp;|&nbsp; V0.1 · 2026-12-17</div>
+</div>
+
+<div class="wrap">
+
+<!-- ═══════════════════════ P1 问题与方案 ═══════════════════════ -->
+<div class="page on" id="pg-plan">
+
+  <div class="hero-quote">
+    <b>现状场景：</b>用户在 AI 助手中输入 <b>「中国大唐集团有限公司，高管 法人」</b>——意图明确是<span class="hl-red">找联系人</span>。
+    但智能体未做意图判断，按固定流程把 <b>精选项目库 / 全量项目库 / 招标公告 / 企业工商档案 / 企业联系人名录</b> 5 个库全查了一遍，
+    返回联系人 4 条 + 项目 6 条 + 招投标 8 条 + 企业 4 条共 <span class="hl-red">22 条混排结果</span>，用户要的 4 条联系人被淹没在 18 条无关信息里。<br>
+    <b>改造目标：</b>加一层<span class="hl-green">意图路由</span>——先识别「用户要什么」，再决定「查哪个库」，一次输入只查该查的库；其余意图通过收尾一行<span class="hl-green">顺势引导</span>承接。
+  </div>
+
+  <div class="metric-strip">
+    <div class="metric"><div class="m-lab">单轮查询库数</div><div class="m-val">5 库<span class="to">→</span><span class="new">1 库</span></div></div>
+    <div class="metric"><div class="m-lab">单轮返回条数</div><div class="m-val">22 条<span class="to">→</span><span class="new">4 条</span></div></div>
+    <div class="metric"><div class="m-lab">信息相关率</div><div class="m-val">18%<span class="to">→</span><span class="new">100%</span></div></div>
+    <div class="metric"><div class="m-lab">用户下一步动作</div><div class="m-val">人工翻找<span class="to">→</span><span class="new">直接命中</span></div></div>
+  </div>
+
+  <div class="ba-grid">
+    <div class="ba-card bad">
+      <div class="ba-head">✕ 现状 · 无路由：全库轰炸</div>
+      <div class="ba-body">
+        <div class="ba-q"><span class="u">用户</span>中国大唐集团有限公司，高管 法人</div>
+        <div class="ba-sec rel"><span class="mk">✔</span>查询联系人结果<span class="cnt">4 位 · 与意图相关</span></div>
+        <div class="ba-sec irr"><span class="mk">✕</span>查询项目结果<span class="cnt">6 个 · 无关</span></div>
+        <div class="ba-sec irr"><span class="mk">✕</span>查询招投标结果<span class="cnt">8 条 · 无关</span></div>
+        <div class="ba-sec irr"><span class="mk">✕</span>查询企业结果<span class="cnt">4 家 · 无关</span></div>
+        <div class="ba-stats">
+          <div class="ba-stat"><b>5 库</b>全部串查</div>
+          <div class="ba-stat"><b>22 条</b>混排返回</div>
+          <div class="ba-stat"><b>18 条</b>与意图无关</div>
+        </div>
+        <div class="ba-pain">
+          ① 用户只想找人，却要先翻过 18 条无关信息；<br>
+          ② 5 库全查，查询与组装成本高、响应变慢；<br>
+          ③ 结果无主次——AI「听话查全」但不「懂话」，多轮追问也学不到用户意图。
+        </div>
+      </div>
+    </div>
+
+    <div class="ba-card good">
+      <div class="ba-head">✓ 改造后 · 意图路由：精准命中</div>
+      <div class="ba-body">
+        <div class="ba-q"><span class="u">用户</span>中国大唐集团有限公司，高管 法人</div>
+        <div class="ba-flow">
+          ① 意图识别：<b>找联系人</b>（置信度 92%）<br>
+          ② 实体抽取：企业=<b>中国大唐集团有限公司</b> · 职位线索=高管/法人<br>
+          ③ 路由分发：→ <b>企业联系人名录</b>，其余 5 库不查询<br>
+          ④ 结果组装：仅组装联系人卡片 + 收尾顺势引导
+        </div>
+        <div class="ba-sec rel"><span class="mk">✔</span>查询联系人结果<span class="cnt">4 位 · 100% 相关</span></div>
+        <div class="ba-sec none"><span class="mk">·</span>项目 / 招投标 / 企业 —— 本轮未查询，收尾一行引导承接</div>
+        <div class="ba-stats">
+          <div class="ba-stat"><b>1 库</b>精准查询</div>
+          <div class="ba-stat"><b>4 条</b>全部相关</div>
+          <div class="ba-stat"><b>0 条</b>无关冗余</div>
+        </div>
+        <div class="ba-pain">
+          冗余没有消失，而是变成了用户<b>主动选择</b>：结果收尾提示「还想了解：招投标动态 · 在建项目 · 企业档案」，
+          一键即查——被动轰炸 → 主动探索。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <div class="card">
+    <div class="sec-title">路由架构 <span class="note">意图识别 → 置信度分流 → 按意图查库 → 只组装对应卡片</span></div>
+    <div class="arch-row">
+      <div class="arch-lab">用户输入</div>
+      <div class="arch-box">
+        <div class="ab-t">自然语言查询</div>
+        <div class="ab-d">「中国大唐集团有限公司，高管 法人」 / 「帮我筛选湖南在建的电力项目」 / 「那它最近的招标公告呢」……</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-lab">① 意图识别</div>
+      <div class="arch-box">
+        <div class="ab-t">意图识别器 <span class="note" style="font-size:12px;font-weight:400;color:#98a5bb">LLM 分类为主 + 词表规则兜底</span></div>
+        <div class="ab-d">输出三元组：意图标签 · 实体槽位（企业名 / 地区 / 行业 / 阶段 / 金额 / 时间）· 置信度。企业名过工商库归一（简称 / 曾用名 → 标准名）。</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-lab">② 路由决策</div>
+      <div class="arch-box">
+        <div class="ab-t">置信度分流</div>
+        <div class="ab-d">≥0.85 直接执行 ｜ 0.60~0.85 执行但挂「可重新选择」提示 ｜ &lt;0.60 不硬猜，出澄清卡（给可点选项）。多意图 → 拆解按序执行。</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-lab">③ 按意图查库</div>
+      <div class="arch-box">
+        <div class="route-grid">
+          <div class="route-cell" style="--rc:var(--c-contact)"><div class="rc-i">找联系人</div><div class="rc-db">→ <b>企业联系人名录</b></div><div class="rc-form">联系人卡片 · 可换一换</div></div>
+          <div class="route-cell" style="--rc:var(--c-project)"><div class="rc-i">找项目</div><div class="rc-db">→ <b>精选项目库</b>（降级全量项目库）</div><div class="rc-form">项目表格 + 条件回显</div></div>
+          <div class="route-cell" style="--rc:var(--c-bid)"><div class="rc-i">查招投标</div><div class="rc-db">→ <b>招标公告库</b></div><div class="rc-form">公告/结果标签列表</div></div>
+          <div class="route-cell" style="--rc:var(--c-company)"><div class="rc-i">查企业</div><div class="rc-db">→ <b>企业工商档案</b></div><div class="rc-form">企业档案 KV 卡</div></div>
+          <div class="route-cell" style="--rc:var(--c-analysis)"><div class="rc-i">市场分析</div><div class="rc-db">→ <b>多库聚合 + LLM</b></div><div class="rc-form">分析报告 · 数字带来源可下钻</div></div>
+          <div class="route-cell" style="--rc:var(--c-chat)"><div class="rc-i">通用问答</div><div class="rc-db">→ <b>产品知识库 + LLM 直答</b></div><div class="rc-form">文本回复 · 能力引导</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-lab">④ 结果组装</div>
+      <div class="arch-box">
+        <div class="ab-t">只组装当前意图的返回形态</div>
+        <div class="ab-d">联系人 → 卡片；项目 / 招投标 → 表格；企业 → 档案；分析 → 报告。收尾附一行「还想了解…」顺势引导，承接用户可能的下一个意图（把冗余变成主动选择）。</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-lab">⑤ 会话记忆</div>
+      <div class="arch-box">
+        <div class="ab-t">实体写入会话上下文 <span class="note" style="font-size:12px;font-weight:400;color:#98a5bb">下一轮继承 ↺ 回到 ①</span></div>
+        <div class="ab-d">「那它最近的招标公告呢」——本轮未给企业名，继承上一轮实体直接路由；用户显式给出新实体则覆盖。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">设计原则</div>
+    <div class="pr-grid">
+      <div class="pr"><div class="pr-t"><span class="pr-n">1</span>意图先行</div><div class="pr-d">先识别「要什么」，再决定「查哪里」。一次输入只路由到该查的库，不再全库串查。</div></div>
+      <div class="pr"><div class="pr-t"><span class="pr-n">2</span>实体随行</div><div class="pr-d">企业名 / 地区 / 行业 / 阶段 / 金额 / 时间与意图一起抽出，直接成为查询条件，不二次追问用户已说过的信息。</div></div>
+      <div class="pr"><div class="pr-t"><span class="pr-n">3</span>不确定就澄清</div><div class="pr-d">置信度不足时给可点选项澄清，绝不硬猜硬查。宁可多问一句，不返回一堆无关结果。</div></div>
+      <div class="pr"><div class="pr-t"><span class="pr-n">4</span>冗余变引导</div><div class="pr-d">其余库不再塞进回答，改为收尾一行「还想了解…」。信息量不减，控制权交给用户。</div></div>
+      <div class="pr"><div class="pr-t"><span class="pr-n">5</span>多轮有记忆</div><div class="pr-d">省略主语时继承上文实体；显式新实体覆盖。用户可以像跟人对话一样连续追问。</div></div>
+      <div class="pr"><div class="pr-t"><span class="pr-n">6</span>意图可插拔</div><div class="pr-d">新增数据源 = 挂一个新意图分支，识别词表加一组示例，其余链路不动，支持灰度按意图放量。</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════ P2 互动演示 ═══════════════════════ -->
+<div class="page" id="pg-demo">
+
+  <div class="demo-ctl">
+    <span class="tag">演示说明</span>
+    <span>本页用词表规则模拟意图路由（规则与「路由规则」页一致）；线上实现为 LLM few-shot 意图分类 + 实体抽取。右侧「路由监控」为产研演示视角，非用户界面，可切换 <b>新版路由 / 旧版全查</b> 对比体验。数据为脱敏示例。点击下方示例问法或直接输入即可。</span>
+  </div>
+
+  <div class="demo-layout">
+    <div class="chat-frame">
+      <div class="chat-side">
+        <div class="cs-h">历史会话 <span class="clear" id="btnReset">清空</span></div>
+        <div class="cs-grp">30天内</div>
+        <div class="cs-item on" data-q="中国大唐集团有限公司，高管 法人">中国大唐集团有限公司，高管 法人</div>
+        <div class="cs-item" data-q="帮我筛选湖南在建的电力项目">帮我筛选，在湖南在建的电力项目</div>
+        <div class="cs-item" data-q="湖南电力市场分析">湖南电力市场分析</div>
+        <div class="cs-item" data-q="中国华电 高管 法人">中国华电 高管 法人</div>
+        <div class="cs-item" data-q="你是谁">你是谁</div>
+      </div>
+      <div class="chat-main">
+        <div class="ch-head">
+          <div class="ch-logo">AI</div>
+          <div>
+            <div class="ch-name">中项网智能助手 <span style="font-size:11px;color:#d97b00;font-weight:400">意图路由版</span></div>
+            <div class="ch-sub">先识别意图 · 只查该查的库</div>
+          </div>
+          <button class="ch-new" id="btnNew">+ 发起新会话</button>
+        </div>
+        <div class="msg-list" id="msgList"></div>
+        <div class="chip-row" id="chipRow">
+          <span class="chip-demo" data-q="中国大唐集团有限公司，高管 法人" style="--dc:#2563c9"><span class="dot"></span>找联系人</span>
+          <span class="chip-demo" data-q="帮我筛选湖南在建的电力项目" style="--dc:#1c8f4e"><span class="dot"></span>找项目</span>
+          <span class="chip-demo" data-q="中国大唐集团最近的招标公告" style="--dc:#d97b00"><span class="dot"></span>查招投标</span>
+          <span class="chip-demo" data-q="中国大唐集团海外投资有限公司的工商信息" style="--dc:#7a4fd0"><span class="dot"></span>查企业</span>
+          <span class="chip-demo" data-q="湖南电力市场分析" style="--dc:#0e8f8f"><span class="dot"></span>市场分析</span>
+          <span class="chip-demo strong" data-q="中国大唐的高管和最近的招标"><span class="dot" style="background:#d97b00"></span>多意图</span>
+          <span class="chip-demo strong" data-q="中国大唐集团"><span class="dot" style="background:#d97b00"></span>模糊意图</span>
+          <span class="chip-demo strong" data-q="那它最近的招标公告呢"><span class="dot" style="background:#d97b00"></span>多轮继承</span>
+          <span class="chip-demo" data-q="你是谁" style="--dc:#5a6b85"><span class="dot"></span>闲聊</span>
+        </div>
+        <div class="input-row">
+          <input id="chatInput" placeholder="描述你的需求，如：找项目商机、查招投标、找目标客户或关键联系人（Enter 发送）">
+          <button class="send-btn" id="btnSend">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="monitor">
+      <div class="mon-head">
+        <div class="t">⚡ 路由监控</div>
+        <div class="s">产研演示视角 · 展示每轮路由决策</div>
+        <div class="mode-switch">
+          <button class="on-new" id="modeNew">新版路由</button>
+          <button id="modeOld">旧版全查</button>
+        </div>
+      </div>
+      <div class="mon-body" id="monBody">
+        <div class="mon-empty">提交一次查询后<br>这里展示该轮的意图识别、实体抽取<br>与各库查询状态</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════ P3 路由规则 ═══════════════════════ -->
+<div class="page" id="pg-rules">
+  <div class="card spec">
+    <div class="sec-title">意图 → 数据库 路由规则表 <span class="note">线上实现：LLM few-shot 分类为主，词表规则兜底与降级</span></div>
+    <table>
+      <tr>
+        <th style="width:82px">意图</th><th style="width:190px">典型问法（来自真实会话）</th><th>触发要素（词表示例）</th>
+        <th style="width:150px">命中库</th><th style="width:150px">返回形态</th><th>收尾顺势引导</th>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#2563c9">找联系人</span></td>
+        <td>「中国大唐集团有限公司，高管 法人」「中国华电的负责人电话」</td>
+        <td>高管 / 法人 / 联系人 / 负责人 / 电话 / 联系方式 / 找谁</td>
+        <td>企业联系人名录</td>
+        <td>联系人卡片（可换一换）</td>
+        <td>「还想了解：招投标动态 · 在建项目 · 企业档案」</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#1c8f4e">找项目</span></td>
+        <td>「帮我筛选，在湖南在建的电力项目」</td>
+        <td>项目 / 在建 / 拟建 / 商机 / 筛选 / 投资额 / 立项</td>
+        <td>精选项目库 → 无结果降级全量项目库</td>
+        <td>项目表格 + 筛选条件回显</td>
+        <td>「找该项目业主联系人 / 看关联招投标」</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#d97b00">查招投标</span></td>
+        <td>「中国大唐集团最近的招标公告」「XX公司的中标结果」</td>
+        <td>招标 / 投标 / 中标 / 开标 / 询比 / 候选公示 / 标讯</td>
+        <td>招标公告库</td>
+        <td>公告 / 结果标签列表</td>
+        <td>「找招标单位联系人 / 查招标单位档案」</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#7a4fd0">查企业</span></td>
+        <td>「中国大唐集团海外投资有限公司的工商信息」</td>
+        <td>工商 / 注册资本 / 经营范围 / 股东 / 年报 / 信用代码</td>
+        <td>企业工商档案</td>
+        <td>企业档案 KV 卡</td>
+        <td>「找该企业联系人 / 看该企业招投标」</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#0e8f8f">市场分析</span></td>
+        <td>「湖南电力市场分析」「XX行业竞争格局」</td>
+        <td>市场 + 分析 / 趋势 / 竞争 / 格局 / 行情</td>
+        <td>多库聚合（项目 + 招投标 + 企业）+ LLM</td>
+        <td>分析报告 · 数字带库来源可下钻</td>
+        <td>「下钻具体项目列表 / 看该地区招投标」</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#5a6b85">通用问答</span></td>
+        <td>「你是谁」「介绍你自己」「怎么用」</td>
+        <td>无数据实体、无业务触发词</td>
+        <td>产品知识库 + LLM 直答</td>
+        <td>文本回复 · 能力清单引导</td>
+        <td>引导说出明确业务需求</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#98a5bb">兜底</span></td>
+        <td>完全无法识别（如「今天天气怎么样」）</td>
+        <td>置信度 &lt; 0.60</td>
+        <td>不查询任何库</td>
+        <td>澄清 / 能力引导卡</td>
+        <td>给出示例问法，一步回到正轨</td>
+      </tr>
+    </table>
+
+    <h2>置信度分流规则</h2>
+    <div class="conf-grid">
+      <div class="conf-card" style="--cc:#1c8f4e">
+        <div class="cf-band">≥ 0.85</div>
+        <div class="cf-act">直接路由执行</div>
+        <div class="cf-d">查对应库、组装对应卡片，思考过程向用户明示「意图 / 实体 / 命中库 / 未查询的库」。</div>
+      </div>
+      <div class="conf-card" style="--cc:#d97b00">
+        <div class="cf-band">0.60 ~ 0.85</div>
+        <div class="cf-act">执行 + 可切换提示</div>
+        <div class="cf-d">按 Top-1 意图执行，结果顶部挂一条：「我理解为【找联系人】，不是？点击重新选择 →」随时纠正，不打断。</div>
+      </div>
+      <div class="conf-card" style="--cc:#b23a34">
+        <div class="cf-band">&lt; 0.60</div>
+        <div class="cf-act">不硬猜，出澄清卡</div>
+        <div class="cf-d">已识别实体则带实体澄清（「查中国大唐集团的哪类信息？」4 个可点选项）；无实体则出能力引导。</div>
+      </div>
+    </div>
+
+    <h2>落地实现建议（对齐百炼工作流）</h2>
+    <div class="impl-box">
+      <ul>
+        <li><b>意图分类节点：</b>LLM few-shot + JSON Schema 约束输出 <span class="mono">{ "intent": "...", "entities": {...}, "confidence": 0.92 }</span>，遵循现有节点契约（输入全局注入、输出 result 包装），意图集作为枚举注入 prompt；</li>
+        <li><b>词表兜底层：</b>LLM 超时 / 降级时按词表规则路由保底；词表同时承担实体快速抽取（企业名、地区、行业、阶段），LLM 只在长尾句式上补位；</li>
+        <li><b>企业名归一：</b>识别出的企业名先过工商库精确匹配（简称 / 曾用名 / 别名 → 标准名），再进各业务库查询，避免漏召回；</li>
+        <li><b>新增库即新增意图分支：</b>路由层与查询节点解耦，后续接入（如中标业绩库、拟在建跟踪库）只挂分支不动主干；</li>
+        <li><b>评测集：</b>用左侧真实历史会话（如「中国华电 高管 法人」高频问法）回放做意图识别准确率回归，上线前过评测闸门。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ P4 边界与多轮 ═══════════════════════ -->
+<div class="page" id="pg-edge">
+  <div class="edge-grid">
+    <div class="edge">
+      <div class="eg-t">① 模糊意图：只给企业名</div>
+      <div class="eg-q">「中国大唐集团」</div>
+      <div class="eg-d">未识别到明确意图，置信度 0.46 &lt; 0.60 → <b>不硬猜、不查库</b>，出澄清卡：「您想查询哪类信息？」附 4 个可点选项，一步到位。</div>
+      <button class="eg-btn" data-goto="pg-demo" data-q="中国大唐集团">在演示中体验 →</button>
+    </div>
+    <div class="edge">
+      <div class="eg-t">② 多意图并存</div>
+      <div class="eg-q">「中国大唐的高管和最近的招标」</div>
+      <div class="eg-d">一句话两个诉求 → <b>拆解为 2 个子意图按序执行</b>，结果卡片标注 ①②，思考过程明示拆解逻辑；也支持结果顶部切换只看其一。</div>
+      <button class="eg-btn" data-goto="pg-demo" data-q="中国大唐的高管和最近的招标">在演示中体验 →</button>
+    </div>
+    <div class="edge">
+      <div class="eg-t">③ 多轮省略主语</div>
+      <div class="eg-q">先问「高管 法人」→ 再问「那它最近的招标公告呢」</div>
+      <div class="eg-d">第二轮未给企业名 → <b>继承上一轮实体【中国大唐集团有限公司】</b>直接路由到招标公告库；用户显式给出新企业则覆盖。</div>
+      <button class="eg-btn" data-goto="pg-demo" data-q="中国大唐集团有限公司，高管 法人" data-q2="那它最近的招标公告呢">两轮连播体验 →</button>
+    </div>
+    <div class="edge">
+      <div class="eg-t">④ 主库无结果</div>
+      <div class="eg-q">「中国华电 高管 法人」（联系人库无收录）</div>
+      <div class="eg-d"><b>不返回空。</b>降级建议链：① 查该企业招投标，从采购 / 中标公告提取对接人 → ② 查工商档案公开电话 → ③ 提交人工调研工单（尊享版），并回流联系人库。</div>
+      <button class="eg-btn" data-goto="pg-demo" data-q="中国华电 高管 法人">在演示中体验 →</button>
+    </div>
+    <div class="edge">
+      <div class="eg-t">⑤ 权限与遮蔽</div>
+      <div class="eg-q">联系人明文受会员等级控制</div>
+      <div class="eg-d">免费 / 普通会员：联系方式脱敏（<span class="mono">138****5678</span>）+ 解锁引导；尊享版明文。「事实型」返回（项目 / 招投标 / 工商档案）不受影响，权限判定在数据服务层执行，不进 prompt。</div>
+    </div>
+    <div class="edge">
+      <div class="eg-t">⑥ 完全无法识别</div>
+      <div class="eg-q">「今天天气怎么样」</div>
+      <div class="eg-d"><b>不强行查库、不编造。</b>出能力引导卡：我目前支持 找项目 / 查招投标 / 找联系人 / 查企业 / 市场分析，附示例问法可点，一步拉回业务场景。</div>
+      <button class="eg-btn" data-goto="pg-demo" data-q="今天天气怎么样">在演示中体验 →</button>
+    </div>
+  </div>
+
+  <div style="height:16px"></div>
+
+  <div class="card">
+    <div class="sec-title">上下文记忆规则</div>
+    <div class="mem-list">
+      ① 本轮未提供企业实体、且句式为追问（「那它…」「它的…」）→ <b>继承上一轮实体</b>；<br>
+      ② 本轮显式给出新企业名 → <b>覆盖</b>上下文实体；<br>
+      ③ 间隔 3 轮以上未使用实体 → 下次继承前<b>先确认</b>（「您是指【中国大唐集团】吗？」）；<br>
+      ④ 会话内每个意图的结果都可被追问引用（「第二张卡片的项目详情」→ 路由到项目详情 + 会话内定位）。
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  「智能体意图路由」原型 · 中项网CRM AI助手 · 2026-12-17<br>
+  本原型仅演示交互与信息架构，数据均为脱敏示例；真实意图识别实现方案见「路由规则」页。
+</div>
+
+</div>
+
+<script>
+/* ================= Tab 切换 ================= */
+const tabs = document.querySelectorAll('.tb-tabs button');
+function switchTab(id){
+  tabs.forEach(b=>b.classList.toggle('on', b.dataset.page===id));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on', p.id===id));
+}
+tabs.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.page)));
+
+/* ================= 示例数据（脱敏） ================= */
+const CONTACTS = {
+  1: [
+    {name:'代勇',   dept:'采购部',   role:'',          phone:'15987093287', company:'中国大唐集团海外投资有限公司'},
+    {name:'于工',   dept:'',         role:'',          phone:'010-83956736', company:'中国大唐集团海外投资有限公司'},
+    {name:'张超',   dept:'',         role:'副总经理',  phone:'010-83956300', company:'中国大唐集团海外投资有限公司'},
+    {name:'宋新峰', dept:'工程部',   role:'主任/副主任',phone:'13501217396', company:'中国大唐集团海外投资有限公司'},
+  ],
+  2: [
+    {name:'赵磊',   dept:'工程管理部', role:'',        phone:'13810776543', company:'中国大唐集团海外投资有限公司'},
+    {name:'周工',   dept:'采购管理',   role:'',        phone:'010-83956388', company:'中国大唐集团海外投资有限公司'},
+    {name:'王建国', dept:'物资部',     role:'',        phone:'13601239876', company:'中国水利水电第十工程局有限公司'},
+    {name:'陈敏',   dept:'市场开发部', role:'',        phone:'0871-63881234', company:'中国水利水电第十四工程有限公司'},
+  ]
+};
+const HN_PROJECTS = [
+  {name:'平江抽水蓄能电站项目',                       amt:'780000万元', loc:'湖南·岳阳', ind:'电力/水电'},
+  {name:'大唐华银株洲电厂2×100万千瓦扩能升级项目',    amt:'520000万元', loc:'湖南·株洲', ind:'电力/火电'},
+  {name:'华容县铁风电场二期项目',                     amt:'98000万元',  loc:'湖南·岳阳', ind:'电力/风电'},
+  {name:'娄底冷水江整县屋顶分布式光伏项目',           amt:'62000万元',  loc:'湖南·娄底', ind:'电力/光伏'},
+  {name:'常德石门20万千瓦/40万千瓦时储能电站项目',    amt:'85000万元',  loc:'湖南·常德', ind:'电力/储能'},
+  {name:'怀化沅陵五强溪水电站扩机项目',               amt:'330000万元', loc:'湖南·怀化', ind:'电力/水电'},
+];
+const DT_PROJECTS = [
+  {name:'北本水电站建设项目',                                   amt:'1976500万元', loc:'亚洲·老挝',        ind:'电力/水电'},
+  {name:'263MW光伏发电厂项目',                                  amt:'105000万元',  loc:'亚洲·乌兹别克斯坦', ind:'电力/光伏'},
+  {name:'中老电力互联互通磨憨500MW光伏(含送出线路)项目',        amt:'210000万元',  loc:'亚洲·老挝',        ind:'电力/光伏'},
+  {name:'总建筑面积约30万平方米总部项目',                       amt:'360000万元',  loc:'河北省·保定市',    ind:'办公楼'},
+  {name:'100MW光伏项目',                                        amt:'34582万元',   loc:'亚洲·阿塞拜疆',    ind:'电力/光伏'},
+  {name:'二期150MW光伏及布卡125MW/500MWh储能项目',              amt:'未披露',       loc:'亚洲·乌兹别克斯坦', ind:'电力/储能'},
+];
+const BIDS = [
+  {type:'公告', name:'【中国大唐集团有限公司网络流量隔离安全改造】招标公告',           loc:'江苏',          date:'2026-11-09'},
+  {type:'公告', name:'【中国大唐集团有限公司2026-2027年度磷酸铁锂电池储能系统】招标公告', loc:'北京',          date:'2026-11-16'},
+  {type:'公告', name:'中国大唐集团有限公司智慧工程管理系统建设项目直接采购',           loc:'广东',          date:'2026-10-27'},
+  {type:'公告', name:'中国大唐集团有限公司总部办公楼2027-2028年度物业管理服务直接采购', loc:'广东',          date:'2026-10-26'},
+  {type:'公告', name:'中国大唐集团有限公司2027-2029年度差旅服务(包2：国内国际酒店)',    loc:'北京·西城区',   date:'2026-09-23'},
+  {type:'公告', name:'中国大唐集团有限公司2026年第4季度预计开工项目保险询比采购',       loc:'湖北·武汉市',   date:'2026-09-17'},
+  {type:'结果', name:'【中国大唐集团有限公司2026-2029年度办公用品长协】中标候选人公示', loc:'广东·深圳市',   date:'2026-06-07'},
+  {type:'结果', name:'【中国大唐集团有限公司2026-2027年度电线电缆检测服务】中标候选人公示', loc:'北京',      date:'2026-08-26'},
+];
+const HN_BIDS = [
+  {type:'公告', name:'大唐华银株洲电厂2×100万千瓦扩能升级项目主机设备招标',         loc:'湖南·株洲', date:'2026-11-02'},
+  {type:'公告', name:'平江抽水蓄能电站水轮发电机组及辅助设备采购招标公告',         loc:'湖南·岳阳', date:'2026-10-21'},
+  {type:'公告', name:'娄底冷水江整县屋顶分布式光伏项目EPC总承包招标',             loc:'湖南·娄底', date:'2026-09-28'},
+  {type:'结果', name:'常德石门储能电站设备采购中标候选人公示',                     loc:'湖南·常德', date:'2026-08-15'},
+];
+function bidData(company, region){
+  if(!company && region==='湖南') return HN_BIDS;
+  return BIDS;
+}
+const COMPANIES = [
+  {name:'中国大唐集团海外投资有限公司',   loc:'北京市西城区菜市口大街1号院1号楼12层'},
+  {name:'中国水利水电第十工程局有限公司', loc:'四川省成都市都江堰市蒲阳路164号'},
+  {name:'大唐(老挝)北本水电有限公司',     loc:'境外·老挝'},
+  {name:'中国水利水电第十四工程有限公司', loc:'云南省昆明市官渡区环城东路192号'},
+];
+const PROFILE = [
+  ['法定代表人','张超'],['注册资本','120,000万元(人民币)'],['统一社会信用代码','91110102MA01B3F4XK'],
+  ['成立日期','2013-06-18'],['企业类型','有限责任公司(法人独资)'],['所属集团','中国大唐集团有限公司'],
+  ['人员规模','约200人'],['联系电话','010-83956300'],['注册地址','北京市西城区菜市口大街1号院1号楼12层'],
+];
+// 让经营范围与对外投资两行通栏展示
+const PROFILE_WIDE = [
+  ['经营范围','电力、能源及相关产业的境外投资、建设与管理；技术服务、技术转让；货物及技术进出口(摘要)'],
+  ['对外投资','5家公司（大唐(老挝)北本水电有限公司等）'],
+];
+
+/* ================= 意图路由（词表模拟） ================= */
+const KW = {
+  contact:  ['高管','法人','联系人','联系方式','电话','负责人','谁负责','找谁'],
+  bid:      ['招标','投标','中标','开标','询比','候选公示','标讯','采购公告'],
+  project:  ['项目','在建','拟建','商机','投资额','筛选','立项'],
+  company:  ['工商','注册资本','经营范围','股东','年报','档案','信用代码','注册地址'],
+  analysis: ['市场分析','市场','趋势','竞争','格局','行情'],
+};
+const CHAT_KW = ['你是谁','介绍你自己','介绍你自己','你能做什么','怎么用','帮助','你会什么','你是'];
+const REGIONS = ['湖南','湖北','广东','江苏','北京','云南','四川','河南','浙江','山东','河北','安徽','江西','老挝','乌兹别克斯坦'];
+const INDUSTRIES = ['电力','光伏','风电','储能','水电','火电','办公楼','冷链','环保','化工','市政','交通'];
+const KNOWN = ['中国大唐集团海外投资有限公司','中国水利水电第十四工程有限公司','中国水利水电第十工程局有限公司','中国大唐集团有限公司','中国大唐集团','大唐(老挝)北本水电有限公司','中国华电'].sort((a,b)=>b.length-a.length);
+const INTENT_META = {
+  contact:  {label:'找联系人',   db:'企业联系人名录',       color:'#2563c9'},
+  project:  {label:'找项目',     db:'精选/全量项目库',      color:'#1c8f4e'},
+  bid:      {label:'查招投标',   db:'招标公告库',           color:'#d97b00'},
+  company:  {label:'查企业',     db:'企业工商档案',         color:'#7a4fd0'},
+  analysis: {label:'市场分析',   db:'多库聚合+LLM',        color:'#0e8f8f'},
+  chat:     {label:'通用问答',   db:'产品知识库+LLM',      color:'#5a6b85'},
+};
+const DB_ROWS = ['contact','project','bid','company','analysis','chat'];
+
+const ctx = { company:null, lastRoute:null };
+let mode = 'new';
+let busy = false;
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function shortName(c){ return (c||'').replace(/股份有限公司|有限责任公司|有限公司/g,''); }
+function findCompany(t){
+  for(const c of KNOWN){ if(t.includes(c)) return c; }
+  const m = t.match(/[一-龥A-Za-z0-9（）()]{2,18}?(?:集团|有限公司|公司)/);
+  return m ? m[0] : null;
+}
+function analyze(text){
+  const t = text.trim();
+  const matched = Object.keys(KW).filter(k => KW[k].some(w => t.includes(w)));
+  const substantive = matched.filter(k => k !== 'chat');
+  let company = findCompany(t);
+  const inherited = !company && /^(那|它|该企业|这个企业|这家)/.test(t) && ctx.company;
+  if(inherited) company = ctx.company;
+  const slots = {
+    region:    REGIONS.find(r=>t.includes(r)) || '',
+    industry:  INDUSTRIES.find(i=>t.includes(i)) || '',
+    stage:     (t.includes('在建')?'在建':(t.includes('拟建')?'拟建':(t.includes('竣工')?'竣工':''))),
+    position:  (t.includes('高管')?'高管':'') || (t.includes('法人')?'法人':''),
+    inherited: !!inherited,
+  };
+  if(substantive.length >= 2) return {type:'multi', intents:substantive, company, slots, conf:0.88};
+  if(substantive.length === 1){
+    const k = substantive[0];
+    const hits = KW[k].filter(w=>t.includes(w)).length;
+    const base = k==='project' && /市场/.test(t) && !/项目/.test(t) ? null : k;
+    if(base) return {type:base, company, slots, conf:Math.min(0.9+hits*0.025, 0.97)};
+  }
+  if(/市场/.test(t) && matched.includes('analysis')) return {type:'analysis', company, slots, conf:0.93};
+  if(company) return {type:'clarify', company, slots, conf:0.46};
+  if(CHAT_KW.some(w=>t.includes(w))) return {type:'chat', company:null, slots, conf:0.94};
+  return {type:'fallback', company:null, slots, conf:0.3};
+}
+
+/* ================= 渲染：思考过程 ================= */
+function traceHtml(r){
+  if(mode==='old' && ['contact','project','bid','company','multi'].includes(r.type)){
+    return `<details class="trace" open><summary>⏳ 思考过程（旧版 · 未启用意图路由）</summary><div class="trace-body">
+      <div class="tr-line"><span class="bad">✕ 未做意图判断</span> —— 不识别用户「要什么」，按固定流程执行</div>
+      <div class="tr-line"><span class="bad">✕ 全库串查</span>：精选项目库 → 全量项目库 → 招标公告 → 企业工商档案 → 企业联系人名录，5 库依次执行</div>
+      <div class="tr-line"><span class="bad">✕ 全量组装</span>：4 类结果卡片 22 条一并返回，与意图相关仅 4 条</div>
+      <div class="tr-line"><span class="skip">→ 用户需要在 22 条混排结果中自己翻找想要的联系人</span></div>
+    </div></details>`;
+  }
+  const M = i=>INTENT_META[i];
+  const entLine = r => {
+    const parts = [];
+    if(r.company) parts.push('企业=<b>'+esc(r.company)+'</b>'+(r.slots.inherited?' <span class="skip">(继承上一轮)</span>':''));
+    if(r.slots.region) parts.push('地区=<b>'+r.slots.region+'</b>');
+    if(r.slots.industry) parts.push('行业=<b>'+r.slots.industry+'</b>');
+    if(r.slots.stage) parts.push('阶段=<b>'+r.slots.stage+'</b>');
+    if(r.slots.position) parts.push('职位线索=<b>'+r.slots.position+'</b>');
+    return parts.length ? parts.join(' · ') : '<span class="skip">未识别到实体</span>';
+  };
+  let lines = '';
+  const confCls = r.conf>=0.6?'':' low';
+  if(r.type==='multi'){
+    lines += `<div class="tr-line">① 意图识别：检测到 <b>${r.intents.length}</b> 个意图 —— ${r.intents.map((i,n)=>`<b>${'①②③'[n]}${M(i).label}</b>`).join('、')}<span class="conf-pill">${Math.round(r.conf*100)}%</span> → 按输入顺序依次执行</div>`;
+  } else if(r.type==='clarify'){
+    lines += `<div class="tr-line">① 意图识别：<span class="bad">未识别到明确意图</span><span class="conf-pill low">最高置信度 ${Math.round(r.conf*100)}%</span>，不硬猜</div>`;
+  } else if(r.type==='fallback'){
+    lines += `<div class="tr-line">① 意图识别：<span class="bad">无法识别</span><span class="conf-pill low">置信度 ${Math.round(r.conf*100)}%</span></div>`;
+  } else {
+    lines += `<div class="tr-line">① 意图识别：<b>${M(r.type)?M(r.type).label:'通用问答'}</b><span class="conf-pill${confCls}">置信度 ${Math.round(r.conf*100)}%</span></div>`;
+  }
+  lines += `<div class="tr-line">② 实体抽取：${entLine(r)}</div>`;
+  if(r.type==='clarify'){
+    lines += `<div class="tr-line">③ 路由决策：<span class="ok">不查库</span>，出澄清卡供用户选择 <span class="skip">（0 库查询）</span></div>`;
+  } else if(r.type==='fallback'){
+    lines += `<div class="tr-line">③ 路由决策：<span class="ok">不强行查库、不编造</span>，出能力引导 <span class="skip">（0 库查询）</span></div>`;
+  } else if(r.type==='multi'){
+    lines += `<div class="tr-line">③ 路由分发：${r.intents.map(i=>`→ <b>${M(i).db}</b>`).join(' ')} <span class="skip">（其余 ${6-r.intents.length} 库未查询）</span></div>`;
+  } else {
+    lines += `<div class="tr-line">③ 路由分发：→ <b>${M(r.type)?M(r.type).db:'产品知识库+LLM 直答'}</b>${r.type==='chat'?'':' <span class="skip">（其余 5 库未查询）</span>'}</div>`;
+  }
+  const bidCnt = (!r.company && r.slots.region==='湖南') ? 4 : 8;
+  const doneLine = {
+    contact:  '④ 查询完成：命中 <b>4 位</b>联系人 · 查询范围含集团下属公司',
+    project:  '④ 查询完成：精选项目库命中 <b>6 个</b>项目，无需降级全量库',
+    bid:      `④ 查询完成：命中 <b>${bidCnt} 条</b>招标信息`,
+    company:  '④ 查询完成：命中 <b>1 份</b>企业工商档案',
+    analysis: '④ 查询完成：多库聚合（项目 86 + 招投标 1,204）+ LLM 生成，数字均带来源',
+    chat:     '④ 直答完成：命中产品知识库，无库查询',
+    multi:    '④ 查询完成：2 个子意图均返回结果，卡片标注 ①②',
+    clarify:   '④ 等待用户选择…',
+    fallback: '④ 等待用户补充需求…',
+  }[r.type];
+  lines += `<div class="tr-line">${doneLine}</div>`;
+  return `<details class="trace" open><summary>⚡ 已思考 · 意图路由过程</summary><div class="trace-body">${lines}</div></details>`;
+}
+
+/* ================= 渲染：结果区块 ================= */
+function sugLinks(company, kinds){
+  if(!company) return '';
+  const s = shortName(company);
+  const map = {
+    bid:     [`${s}最近的招标公告`, '招投标动态'],
+    project: [`${s}的项目`, '在建项目'],
+    company: [`${s}的工商信息`, '企业档案'],
+    contact: [`${s}的联系人 高管 法人`, '找联系人'],
+  };
+  return `<div class="res-foot-sug">还想了解：${kinds.map(k=>`<span class="sug" data-q="${esc(map[k][0])}">${map[k][1]}</span>`).join('')}</div>`;
+}
+function relTag(rel){ return rel===null?'':`<span class="rel-tag ${rel?'yes':'no'}">${rel?'意图相关':'与意图无关'}</span>`; }
+
+function contactSection(batch, rel){
+  const list = CONTACTS[batch];
+  return `<div class="res-sec sec-contact">
+    <div class="res-h">◆ 查询联系人结果 <span class="res-cnt">${list.length} 位</span>${relTag(rel)}
+      <button class="mini-btn swap-ct">换一换</button>
+      <span style="font-size:11px;font-weight:400;color:#98a5bb;margin-left:4px">范围：集团主体+下属公司 · 按相关度排序</span></div>
+    <div class="ct-cards">${list.map(c=>`
+      <div class="ct-card">
+        <div class="ct-top"><span class="ct-n">${c.name}</span>${c.role?`<span class="ct-role">${c.role}</span>`:''}</div>
+        <div class="ct-phone">${c.phone}</div>
+        <div class="ct-meta">${c.dept?'部门：'+c.dept+' · ':''}${esc(c.company)}</div>
+      </div>`).join('')}
+    </div>
+    ${rel!==false?sugLinks(ctx.company||'中国大唐集团',['bid','project','company']):''}
+  </div>`;
+}
+function emptySection(title){
+  return `<div class="res-sec sec-none"><div class="res-h">◆ ${title}</div><div class="res-emptyline">该库无匹配结果（本轮仍执行了查询）</div></div>`;
+}
+function degradeSection(){
+  return `<div class="res-sec sec-contact">
+    <div class="res-h">◆ 查询联系人结果 <span class="res-cnt">0 位</span>${relTag(true)}</div>
+    <div class="degrade">未在【企业联系人名录】中找到该企业联系人。<b>不返回空</b>，建议下一步：<br>
+      ① 查该企业招投标，从采购 / 中标公告中提取对接人 <span class="sug" data-q="中国华电最近的招标公告">查招投标 →</span><br>
+      ② 查企业工商档案中的公开电话 <span class="sug" data-q="中国华电的工商信息">查工商档案 →</span><br>
+      ③ 提交人工调研工单（尊享版），调研结果回流联系人库
+    </div>
+  </div>`;
+}
+function projectSection(list, slots, rel, company){
+  const chips = [];
+  if(slots.region) chips.push('地区='+slots.region);
+  if(slots.industry) chips.push('行业='+slots.industry);
+  if(slots.stage) chips.push('阶段='+slots.stage);
+  if(company) chips.push('主体='+shortName(company));
+  return `<div class="res-sec sec-project">
+    <div class="res-h">◆ 查询项目结果 <span class="res-cnt">${list.length} 个</span>${relTag(rel)}</div>
+    ${chips.length?`<div class="filter-chips">${chips.map(c=>`<span class="f-chip">${c}</span>`).join('')}</div>`:''}
+    <table class="res-table"><tr><th>项目名称</th><th>投资额</th><th>地区</th><th>行业</th></tr>
+      ${list.map(p=>`<tr><td>${esc(p.name)}</td><td class="amt">${p.amt}</td><td class="loc">${esc(p.loc)}</td><td>${esc(p.ind)}</td></tr>`).join('')}
+    </table>
+    ${rel!==false?sugLinks(company||ctx.company||null,['contact','bid']):''}
+  </div>`;
+}
+function bidSection(rel, company, region){
+  const list = bidData(company, region);
+  return `<div class="res-sec sec-bid">
+    <div class="res-h">◆ 查询招投标结果 <span class="res-cnt">${list.length} 条</span>${relTag(rel)}</div>
+    <table class="res-table"><tr><th style="width:48px">类型</th><th>招投标名称</th><th>地区</th><th>发布时间</th></tr>
+      ${list.map(b=>`<tr><td><span class="zb-type ${b.type==='公告'?'g':'j'}">${b.type}</span></td><td>${esc(b.name)}</td><td class="loc">${esc(b.loc)}</td><td class="dt">${b.date}</td></tr>`).join('')}
+    </table>
+    ${rel!==false?sugLinks(company||ctx.company||null,['contact','company']):''}
+  </div>`;
+}
+function profileSection(rel){
+  return `<div class="res-sec sec-company">
+    <div class="res-h">◆ 企业工商档案 <span class="res-cnt">1 份</span>${relTag(rel)}</div>
+    <div class="kv-grid2">
+      ${PROFILE.map(kv=>`<div class="kv2"><div class="k">${kv[0]}</div><div class="v">${esc(kv[1])}</div></div>`).join('')}
+      ${PROFILE_WIDE.map(kv=>`<div class="kv2 wide"><div class="k">${kv[0]}</div><div class="v">${esc(kv[1])}</div></div>`).join('')}
+    </div>
+    ${rel!==false?`<div class="res-foot-sug">还想了解：<span class="sug" data-q="中国大唐集团海外投资有限公司的联系人 高管 法人">找该企业联系人</span><span class="sug" data-q="中国大唐集团最近的招标公告">看该集团招投标</span></div>`:''}
+  </div>`;
+}
+function companyCardsSection(rel){
+  return `<div class="res-sec sec-company">
+    <div class="res-h">◆ 查询企业结果 <span class="res-cnt">${COMPANIES.length} 家</span>${relTag(rel)}</div>
+    <div class="co-cards">${COMPANIES.map(c=>`<div class="co-card"><div class="co-n">${esc(c.name)}</div><div class="co-l">${esc(c.loc)}</div></div>`).join('')}</div>
+  </div>`;
+}
+function analysisSection(rel, region){
+  region = region||'湖南';
+  return `<div class="res-sec sec-analysis">
+    <div class="res-h">◆ 市场分析报告 · ${region}省电力行业 <span class="res-cnt">近12个月</span>${relTag(rel)}</div>
+    <div class="ana-meta">数据源：精选项目库 + 招投标库 + 企业库（多库聚合 + LLM 生成，非单库路由）· 示例数据</div>
+    <div class="ana-sum">${region}省近 12 个月新增拟在建电力项目 <b>86</b> 个，披露总投资约 <b>1,842 亿元</b>；新能源（风电 / 光伏 / 储能）占比 <b>61%</b>。</div>
+    <ul class="ana-list">
+      <li><b>结构：</b>光伏 38 个、风电 21 个、储能 12 个；火电压减，仅 3 个扩能升级项目。</li>
+      <li><b>业主格局：</b>五凌电力、大唐华银、国家电投湖南、湘投能源为主要投资主体，大唐系在湘项目 9 个。</li>
+      <li><b>采购窗口：</b>34 个项目处于「施工准备 / 设备采购」阶段，2027Q1 前将释放设备与工程招标需求。</li>
+      <li><b>建议：</b>储能与抽蓄供应链企业可重点跟进${region}；大唐系项目可结合其集采目录匹配品类。</li>
+    </ul>
+    <div class="ana-src">来源引用：精选项目库（86 个）· 招投标库（${region}·电力 1,204 条）· 数字可点击下钻（示意）</div>
+    <div class="res-foot-sug">下钻：<span class="sug" data-q="帮我筛选${region}在建的电力项目">${region}在建电力项目列表</span><span class="sug" data-q="${region}电力的招标公告">${region}电力招投标</span></div>
+  </div>`;
+}
+function clarifySection(company){
+  const s = shortName(company);
+  return `<div class="res-sec sec-clarify">
+    <div class="res-h">◆ 意图澄清</div>
+    <div class="clar-q">已识别企业【<b>${esc(company)}</b>】，但未识别到明确查询意图。您想查询哪类信息？</div>
+    <div class="clar-opts">
+      <a class="clar-opt" data-q="${esc(s)}的联系人 高管 法人">👤 找联系人</a>
+      <a class="clar-opt" data-q="${esc(s)}的项目">🏗 找项目</a>
+      <a class="clar-opt" data-q="${esc(s)}最近的招标公告">📄 查招投标</a>
+      <a class="clar-opt" data-q="${esc(s)}的工商信息">🏢 企业档案</a>
+    </div>
+  </div>`;
+}
+function chatSection(){
+  return `<div class="chat-reply">您好，我是<b>中项网智能助手</b>，专注工程建设与招投标领域。您可以直接对我说：<ul>
+    <li>找项目：如「帮我筛选湖南在建的电力项目」</li>
+    <li>查招投标：如「中国大唐集团最近的招标公告」</li>
+    <li>找联系人：如「中国大唐集团的高管和法人」</li>
+    <li>查企业：如「中国大唐集团海外投资有限公司的工商信息」</li>
+    <li>市场分析：如「湖南电力市场分析」</li>
+  </ul>我会先识别您的意图，只查询对应的数据库。</div>`;
+}
+function needCompanySection(){
+  return `<div class="res-sec sec-contact">
+    <div class="res-h">◆ 查询联系人结果 <span class="res-cnt">待补充企业</span></div>
+    <div class="degrade">已识别意图【<b>找联系人</b>】，但未识别到企业名称。请告诉我目标企业，例如：<br>
+      <span class="sug" data-q="中国大唐集团有限公司，高管 法人">中国大唐集团</span>
+      <span class="sug" data-q="中国华电 高管 法人">中国华电</span>
+      <span class="sug" data-q="中国水利水电第十工程局有限公司的联系人">中国水利水电第十工程局</span>
+    </div>
+  </div>`;
+}
+function fallbackSection(){
+  return `<div class="chat-reply">这个问题我暂时帮不上忙 😅 我目前支持的业务能力：<br>
+  <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+    <span class="sug" data-q="帮我筛选湖南在建的电力项目">🏗 找项目</span>
+    <span class="sug" data-q="中国大唐集团最近的招标公告">📄 查招投标</span>
+    <span class="sug" data-q="中国大唐集团的高管和法人">👤 找联系人</span>
+    <span class="sug" data-q="中国大唐集团海外投资有限公司的工商信息">🏢 查企业</span>
+    <span class="sug" data-q="湖南电力市场分析">📊 市场分析</span>
+  </div></div>`;
+}
+
+/* ================= 渲染：路由监控 ================= */
+function updateMonitor(r){
+  const body = document.getElementById('monBody');
+  const M = INTENT_META;
+  const intentChips = r.type==='multi'
+    ? r.intents.map(i=>`<span class="int-chip" style="--ic:${M[i].color};margin-right:5px">${M[i].label}</span>`).join('')
+    : (r.type==='clarify' ? `<span class="int-chip" style="--ic:#98a5bb">待澄清</span>`
+      : (r.type==='fallback' ? `<span class="int-chip" style="--ic:#98a5bb">无法识别</span>`
+        : `<span class="int-chip" style="--ic:${M[r.type]?M[r.type].color:'#5a6b85'}">${M[r.type]?M[r.type].label:'通用问答'}</span>`));
+  const slotArr = [];
+  if(r.company) slotArr.push('企业='+r.company+(r.slots.inherited?'(继承)':''));
+  if(r.slots.region) slotArr.push('地区='+r.slots.region);
+  if(r.slots.industry) slotArr.push('行业='+r.slots.industry);
+  if(r.slots.stage) slotArr.push('阶段='+r.slots.stage);
+  if(r.slots.position) slotArr.push('职位='+r.slots.position);
+  let hits;
+  if(mode==='old' && ['contact','project','bid','company','multi'].includes(r.type)){
+    hits = ['contact','project','bid','company'];
+  } else if(r.type==='multi'){ hits = r.intents; }
+  else if(r.type==='analysis'){ hits = ['analysis']; }
+  else if(r.type==='chat'){ hits=['chat']; }
+  else if(r.type==='clarify'||r.type==='fallback'){ hits=[]; }
+  else { hits=[r.type]; }
+  const dbList = DB_ROWS.map(k=>{
+    const hit = hits.includes(k);
+    return `<div class="db-row ${hit?'hit':''}"><span class="db-dot" style="${hit?'background:'+M[k].color:''}"></span>
+      <span class="db-name">${M[k].db}</span><span class="db-st">${hit?'✓ 本轮查询':'未查询'}</span></div>`;
+  }).join('');
+  let sum;
+  if(mode==='old' && hits.length===4){
+    sum = `<div class="mon-sum oldsum">旧版行为：<b>5 库全查</b> · 组装 <b>4 类</b>卡片 · <b>22 条</b>结果，与意图直接相关仅 <b>4 条</b>（18%）</div>`;
+  } else if(r.type==='clarify'){
+    sum = `<div class="mon-sum">本轮 <b>0 库</b>查询 · 组装澄清卡片 → 等待用户点选</div>`;
+  } else if(r.type==='fallback'){
+    sum = `<div class="mon-sum">本轮 <b>0 库</b>查询 · 组装能力引导 → 一步拉回业务场景</div>`;
+  } else if(r.type==='multi'){
+    sum = `<div class="mon-sum">本轮 <b>${hits.length} 库</b>查询（拆解 ${r.intents.length} 个意图按序执行）· 其余 ${6-hits.length} 库未查询</div>`;
+  } else {
+    sum = `<div class="mon-sum">本轮 <b>${hits.length===1?'1 库':hits.length+' 库'}</b>查询 · 只组装【${M[r.type]?M[r.type].label:''}】对应卡片 · 其余 ${6-hits.length} 库未查询</div>`;
+  }
+  body.innerHTML = `
+    <div class="mon-step"><span class="mon-k">① 输入</span><div class="mon-v">${esc(lastInput||'')}</div></div>
+    <div class="mon-step"><span class="mon-k">② 意图</span><div>${intentChips}<span style="color:#98a5bb;margin-left:6px">置信度 ${Math.round(r.conf*100)}%</span>
+      <div class="conf-bar"><i style="width:${Math.round(r.conf*100)}%"></i></div></div></div>
+    <div class="mon-step"><span class="mon-k">③ 实体槽位</span><div class="slot-chips">${slotArr.length?slotArr.map(s=>`<span class="slot">${esc(s)}</span>`).join(''):'<span style="color:#b3bdd0">—</span>'}</div></div>
+    <div class="mon-step"><span class="mon-k">④ 库查询状态</span>${dbList}</div>
+    <div class="mon-step" style="margin-bottom:0"><span class="mon-k">⑤ 返回组装</span>${sum}</div>`;
+}
+
+/* ================= 对话流程 ================= */
+const msgList = document.getElementById('msgList');
+let lastInput = '';
+function addUser(text){
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  const b = document.createElement('div');
+  b.className = 'bubble'; b.textContent = text;
+  d.appendChild(b); msgList.appendChild(d);
+  msgList.scrollTop = msgList.scrollHeight;
+}
+function addAiShell(){
+  const d = document.createElement('div');
+  d.className = 'msg ai';
+  d.innerHTML = `<div class="ai-avatar">AI</div><div class="ai-content"></div>`;
+  msgList.appendChild(d);
+  return d.querySelector('.ai-content');
+}
+function showTyping(){
+  const d = document.createElement('div');
+  d.className = 'msg ai'; d.id = 'typingMsg';
+  d.innerHTML = `<div class="ai-avatar">AI</div><div class="ai-content"><div class="typing-dots"><i></i><i></i><i></i></div></div>`;
+  msgList.appendChild(d); msgList.scrollTop = msgList.scrollHeight;
+}
+function hideTyping(){ const t = document.getElementById('typingMsg'); if(t) t.remove(); }
+
+function pickProjects(r){
+  if(r.slots.region==='湖南') return HN_PROJECTS;
+  if(r.company && r.company.includes('大唐')) return DT_PROJECTS;
+  if(ctx.company && ctx.company.includes('大唐')) return DT_PROJECTS;
+  return HN_PROJECTS;
+}
+
+async function submit(text){
+  text = (text||'').trim();
+  if(!text || busy) return;
+  busy = true;
+  document.getElementById('btnSend').disabled = true;
+  lastInput = text;
+  addUser(text);
+  showTyping();
+  await sleep(mode==='old'?900:650);
+  hideTyping();
+  const r = analyze(text);
+  if(r.company && !r.slots.inherited) ctx.company = r.company;
+  if(r.slots.inherited) ctx.company = r.company;
+  updateMonitor(r);
+  ctx.lastRoute = r;
+  const box = addAiShell();
+  box.innerHTML = traceHtml(r);
+  msgList.scrollTop = msgList.scrollHeight;
+  await sleep(400);
+
+  // 旧版全查行为
+  if(mode==='old' && ['contact','project','bid','company','multi'].includes(r.type)){
+    const parts = [];
+    if(r.company){
+      parts.push(contactSection(1, true));
+      parts.push(projectSection(DT_PROJECTS, r.slots, false, r.company));
+      parts.push(bidSection(false, r.company, r.slots.region));
+      parts.push(companyCardsSection(false));
+    } else {
+      parts.push(emptySection('查询联系人结果'));
+      parts.push(projectSection(pickProjects(r), r.slots, true, null));
+      parts.push(emptySection('查询招投标结果'));
+      parts.push(emptySection('查询企业结果'));
+    }
+    for(let i=0;i<parts.length;i++){
+      box.insertAdjacentHTML('beforeend', parts[i]);
+      msgList.scrollTop = msgList.scrollHeight;
+      await sleep(450);
+    }
+    busy = false; document.getElementById('btnSend').disabled = false;
+    return;
+  }
+
+  // 新版路由行为
+  const render = {
+    contact:  ()=> !r.company ? needCompanySection()
+                : (/华电|老挝/.test(r.company) ? degradeSection() : contactSection(1, true)),
+    project:  ()=> projectSection(pickProjects(r), r.slots, true, r.company),
+    bid:      ()=> bidSection(true, r.company, r.slots.region),
+    company:  ()=> profileSection(true),
+    analysis: ()=> analysisSection(true, r.slots.region),
+    chat:     ()=> chatSection(),
+    clarify:  ()=> clarifySection(r.company),
+    fallback: ()=> fallbackSection(),
+    multi:    null,
+  };
+  if(r.type==='multi'){
+    for(let n=0;n<r.intents.length;n++){
+      const it = r.intents[n];
+      const sec = render[it] ? render[it]() : '';
+      const color = INTENT_META[it].color;
+      box.insertAdjacentHTML('beforeend',
+        `<div><span class="multi-badge" style="background:${color}">${'①②③'[n]} ${INTENT_META[it].label}</span>${sec}</div>`);
+      msgList.scrollTop = msgList.scrollHeight;
+      await sleep(500);
+    }
+  } else {
+    box.insertAdjacentHTML('beforeend', render[r.type]());
+    msgList.scrollTop = msgList.scrollHeight;
+  }
+  busy = false; document.getElementById('btnSend').disabled = false;
+}
+
+/* ================= 事件绑定 ================= */
+document.addEventListener('click', async e=>{
+  const goto = e.target.closest('[data-goto]');
+  if(goto){
+    switchTab(goto.dataset.goto);
+    const qs = [goto.dataset.q, goto.dataset.q2].filter(Boolean);
+    for(const q of qs){ await submit(q); }
+    return;
+  }
+  const el = e.target.closest('[data-q]');
+  if(el){
+    if(el.classList.contains('cs-item')){
+      document.querySelectorAll('.cs-item').forEach(i=>i.classList.remove('on'));
+      el.classList.add('on');
+    }
+    await submit(el.dataset.q); return;
+  }
+  const swap = e.target.closest('.swap-ct');
+  if(swap){
+    const sec = swap.closest('.res-sec');
+    const cur = sec.dataset.batch ? (sec.dataset.batch==='1' ? '2' : '1') : '2';
+    sec.dataset.batch = cur;
+    const list = CONTACTS[cur];
+    sec.querySelector('.ct-cards').innerHTML = list.map(c=>`
+      <div class="ct-card">
+        <div class="ct-top"><span class="ct-n">${c.name}</span>${c.role?`<span class="ct-role">${c.role}</span>`:''}</div>
+        <div class="ct-phone">${c.phone}</div>
+        <div class="ct-meta">${c.dept?'部门：'+c.dept+' · ':''}${esc(c.company)}</div>
+      </div>`).join('');
+  }
+});
+
+const chatInput = document.getElementById('chatInput');
+document.getElementById('btnSend').addEventListener('click', ()=>{
+  submit(chatInput.value); chatInput.value='';
+});
+chatInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); submit(chatInput.value); chatInput.value=''; }
+});
+document.getElementById('btnNew').addEventListener('click', resetChat);
+document.getElementById('btnReset').addEventListener('click', resetChat);
+function resetChat(){
+  msgList.innerHTML='';
+  ctx.company=null; lastInput='';
+  document.getElementById('monBody').innerHTML = `<div class="mon-empty">提交一次查询后<br>这里展示该轮的意图识别、实体抽取<br>与各库查询状态</div>`;
+  welcome();
+  document.querySelectorAll('.cs-item').forEach(i=>i.classList.remove('on'));
+}
+const modeNew = document.getElementById('modeNew');
+const modeOld = document.getElementById('modeOld');
+modeNew.addEventListener('click', ()=>{ mode='new'; modeNew.className='on-new'; modeOld.className=''; modeNew.textContent='新版路由 ✓'; modeOld.textContent='旧版全查'; });
+modeOld.addEventListener('click', ()=>{ mode='old'; modeOld.className='on-old'; modeNew.className=''; modeOld.textContent='旧版全查 ✓'; modeNew.textContent='新版路由'; });
+modeNew.textContent='新版路由 ✓';
+
+function welcome(){
+  const box = addAiShell();
+  box.innerHTML = `<div class="chat-reply">您好，我是<b>中项网智能助手</b>。我会先识别您的意图，只查询对应的数据库：<br>
+  <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+    <span class="sug" data-q="中国大唐集团有限公司，高管 法人">👤 找联系人</span>
+    <span class="sug" data-q="帮我筛选湖南在建的电力项目">🏗 找项目</span>
+    <span class="sug" data-q="中国大唐集团最近的招标公告">📄 查招投标</span>
+    <span class="sug" data-q="中国大唐集团海外投资有限公司的工商信息">🏢 查企业</span>
+    <span class="sug" data-q="湖南电力市场分析">📊 市场分析</span>
+  </div>
+  <div style="margin-top:8px;font-size:11px;color:#98a5bb">试试左侧历史会话 / 下方示例问法，或直接输入。可切换右侧「旧版全查」对比体验。</div></div>`;
+}
+welcome();
+</script>
+</body>
+</html>
