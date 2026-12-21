@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 搜索顾问 · 中项网项目信息</title>
+<style>
+/* ========== 基础 ========== */
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --navy:#16305e; --blue:#2563c9; --line:#e8edf4; --bg:#eef1f6;
+  --orange:#f07c1f; --red:#dc2626; --green:#1c8f4e; --purple:#7a4fd0;
+  --drawer-w:clamp(408px,34vw,584px); --sidebar-w:232px; --top-h:48px;
+}
+html { scrollbar-gutter:stable; }
+body { font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; background:var(--bg); color:#1f2d3d; font-size:14px; }
+a { text-decoration:none; color:inherit; }
+button { font-family:inherit; cursor:pointer; }
+input,textarea,select { font-family:inherit; outline:none; }
+::-webkit-scrollbar { width:8px; height:8px; }
+::-webkit-scrollbar-thumb { background:#c8d2e2; border-radius:4px; }
+
+/* ========== 水印 ========== */
+#wm { position:fixed; inset:0; z-index:9990; pointer-events:none; overflow:hidden; }
+#wm span { position:absolute; transform:rotate(-28deg); white-space:nowrap; color:#16305e; opacity:.04; font-size:13px; font-weight:600; letter-spacing:1px; }
+
+/* ========== 顶栏 ========== */
+.topbar { position:fixed; top:0; left:0; right:0; height:var(--top-h); z-index:900; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:4px; padding:0 18px; }
+.topbar a.tab { padding:0 14px; line-height:47px; font-size:14px; color:#33455f; position:relative; }
+.topbar a.tab.on { color:var(--navy); font-weight:700; }
+.topbar a.tab.on::after { content:''; position:absolute; left:12px; right:12px; bottom:0; height:3px; background:var(--blue); border-radius:2px 2px 0 0; }
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:12px; font-size:12px; color:#5a6b85; }
+.tb-crm { background:var(--blue); color:#fff; padding:5px 12px; border-radius:4px; font-size:12px; }
+.tb-wx { color:var(--red); font-weight:600; }
+.tb-bell { position:relative; font-size:16px; cursor:pointer; }
+.tb-bell i { position:absolute; top:-6px; right:-10px; background:var(--red); color:#fff; font-style:normal; font-size:10px; border-radius:8px; padding:0 4px; line-height:14px; }
+.tb-user { display:flex; align-items:center; gap:4px; cursor:pointer; }
+
+/* ========== 左侧导航 ========== */
+.sidebar { position:fixed; top:var(--top-h); left:0; bottom:0; width:var(--sidebar-w); background:linear-gradient(180deg,#142d59,#0f2445); color:#cfe0f6; overflow-y:auto; z-index:800; padding-bottom:16px; }
+.sb-logo { padding:16px 16px 10px; }
+.sb-logo .brand { display:flex; align-items:center; gap:8px; color:#fff; font-weight:800; font-size:17px; }
+.sb-logo .brand .sx { font-size:11px; background:#fff; color:var(--navy); padding:2px 6px; border-radius:3px; font-weight:700; }
+.sb-slogan { font-size:11px; color:#8fa8cf; margin-top:6px; line-height:1.7; }
+.sb-badges { display:flex; gap:6px; padding:6px 16px 12px; }
+.badge-y { background:linear-gradient(135deg,#ffd76e,#ffb02e); color:#5a3d00; font-size:11px; padding:3px 8px; border-radius:3px; font-weight:700; }
+.badge-b { background:rgba(66,133,255,.25); border:1px solid #4a86e8; color:#bcd6ff; font-size:11px; padding:3px 8px; border-radius:3px; }
+.sb-menu { padding:6px 8px; font-size:13px; }
+.sb-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:6px; color:#b9c9e4; margin:2px 0; }
+.sb-item .ic { width:16px; text-align:center; font-size:14px; }
+.sb-item:hover { background:rgba(255,255,255,.06); }
+.sb-item.grp::before { content:'▸'; font-size:10px; color:#6f88b4; }
+.sb-item.on { background:var(--blue); color:#fff; font-weight:600; box-shadow:0 2px 8px rgba(37,99,201,.4); }
+.sb-sub { padding-left:26px; }
+.sb-foot { margin-top:14px; padding:12px 16px; border-top:1px solid rgba(255,255,255,.12); font-size:12px; color:#9db4da; line-height:1.9; }
+.sb-foot b { color:#fff; font-weight:600; }
+
+/* ========== 主区 ========== */
+.main { margin-left:var(--sidebar-w); margin-top:var(--top-h); margin-right:0; transition:margin-right .35s cubic-bezier(.4,0,.2,1); padding-bottom:40px; }
+body.drawer-open .main { margin-right:var(--drawer-w); }
+
+.container { max-width:1180px; margin:0 auto; padding:14px 16px 0; }
+
+/* ========== 搜索横幅 ========== */
+.banner { background:linear-gradient(135deg,#1d3f7d,#2563c9 60%,#2f6fd8); border-radius:8px; padding:14px 18px 12px; box-shadow:0 2px 12px rgba(22,48,94,.16); }
+.banner-tabs { display:flex; gap:22px; margin-bottom:12px; }
+.banner-tabs a { color:#bcd4f5; font-size:14px; padding-bottom:8px; position:relative; }
+.banner-tabs a.on { color:#fff; font-weight:700; }
+.banner-tabs a.on::after { content:''; position:absolute; left:0; right:0; bottom:0; height:3px; background:#fff; border-radius:2px; }
+.search-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:rgba(255,255,255,.10); border:1.5px solid transparent; border-radius:8px; padding:8px 10px; transition:border-color .3s, box-shadow .3s; }
+.search-row.glow { border-color:#ffe28a; animation:rowGlow 1.1s ease-in-out 3; }
+@keyframes rowGlow { 0%,100%{ box-shadow:0 0 0 0 rgba(255,210,90,0); } 50%{ box-shadow:0 0 0 5px rgba(255,210,90,.55); } }
+.sr-field { display:flex; align-items:center; background:#fff; border-radius:5px; overflow:hidden; flex:1 1 260px; min-width:240px; }
+.sr-field .fld { background:#f0f4fa; color:#33455f; font-size:13px; padding:0 10px; align-self:stretch; display:flex; align-items:center; gap:4px; white-space:nowrap; border-right:1px solid var(--line); cursor:pointer; }
+.sr-field .fld:hover { background:#e6edf7; }
+.sr-field input { border:0; flex:1; padding:9px 10px; font-size:13px; min-width:120px; }
+.sr-logic { color:#fff; font-size:12px; background:rgba(255,255,255,.18); padding:3px 8px; border-radius:4px; white-space:nowrap; }
+.sr-count { font-size:11px; color:#33455f; background:#f0f4fa; padding:1px 5px; border-radius:3px; margin-left:2px; }
+.btn-search { background:linear-gradient(135deg,#ff9a2e,#f07c1f); color:#fff; font-size:14px; font-weight:700; border:0; border-radius:5px; padding:9px 26px; box-shadow:0 3px 10px rgba(240,124,31,.4); }
+.btn-search:hover { filter:brightness(1.06); }
+.btn-adv { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.4); border-radius:5px; padding:8px 14px; font-size:13px; }
+.tag-cloud { margin-top:11px; display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; }
+.tag-cloud .t-label { font-size:12px; color:#bcd4f5; padding-top:3px; white-space:nowrap; }
+.tag-cloud a { font-size:12px; color:#dbe8ff; background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.28); padding:2px 10px; border-radius:14px; }
+.tag-cloud a:hover { background:rgba(255,255,255,.24); }
+
+/* ========== 筛选条 ========== */
+.filters { background:#edf3fc; border:1px solid #dbe6f5; border-radius:8px; margin-top:12px; padding:12px 14px; }
+.fl-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; }
+.fl-row + .fl-row { margin-top:10px; }
+.fl-label { color:#5a6b85; }
+.fl-sel { background:#fff; border:1px solid #d6e0ee; border-radius:5px; padding:5px 8px; color:#33455f; font-size:13px; display:flex; align-items:center; gap:6px; cursor:pointer; }
+.fl-sel:hover { border-color:var(--blue); }
+.fl-date { background:#fff; border:1px solid #d6e0ee; border-radius:5px; padding:5px 10px; display:flex; align-items:center; gap:8px; color:#33455f; }
+.fl-date b { color:#2563c9; }
+.fl-link { color:var(--blue); font-size:12px; cursor:pointer; }
+.fl-clear { margin-left:auto; }
+.fl-custom { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#5a6b85; }
+.fl-ai-date { background:#fff; border:1px solid #f0b8b8; border-radius:5px; padding:4px 10px; color:#33455f; display:inline-flex; gap:8px; align-items:center; }
+.fl-ai-date .x { color:#98a5bb; cursor:pointer; }
+.fl-note { font-size:11px; color:#98a5bb; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; }
+.chip { background:#fff; border:1px solid #cfe0f7; color:#33455f; border-radius:14px; padding:3px 10px; font-size:12px; display:inline-flex; align-items:center; gap:6px; }
+.chip b { color:var(--blue); }
+.chip .x { color:#98a5bb; cursor:pointer; font-size:13px; }
+.chip .x:hover { color:var(--red); }
+
+/* ========== 结果区 ========== */
+.result-head { margin:14px 2px 8px; font-size:13px; color:#33455f; }
+.result-head .warn { color:#b8860b; }
+.result-head b { color:var(--navy); }
+.result-head a { color:var(--blue); }
+.result-tabs { display:flex; align-items:center; gap:18px; border-bottom:2px solid var(--line); margin-bottom:4px; font-size:13px; flex-wrap:wrap; }
+.result-tabs a { color:#5a6b85; padding:6px 2px 8px; position:relative; }
+.result-tabs a.on { color:var(--navy); font-weight:700; }
+.result-tabs a.on::after { content:''; position:absolute; left:0; right:0; bottom:-2px; height:2.5px; background:var(--blue); }
+.rt-right { margin-left:auto; display:flex; gap:14px; align-items:center; color:#5a6b85; font-size:12px; padding-bottom:6px; }
+.rt-right label { display:flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap; }
+
+.rcard { background:#fff; border-radius:8px; border:1px solid var(--line); padding:14px 18px; margin:10px 0; position:relative; }
+.rcard:hover { border-color:#bcd4f5; box-shadow:0 2px 10px rgba(22,48,94,.08); }
+.r-title-row { display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+.r-title { font-size:15px; font-weight:700; color:var(--navy); line-height:1.5; }
+.r-title .hl { color:var(--red); }
+.r-tags { display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap; }
+.rtag { font-size:11px; padding:1px 7px; border-radius:3px; }
+.rtag.vip { background:#fff3e2; color:#d97b00; border:1px solid #f5cf9a; font-weight:700; }
+.rtag.du { background:#fdeaea; color:#e02f2f; border:1px solid #f5bcbc; font-weight:700; }
+.rtag.plain { background:#f2f5fa; color:#5a6b85; border:1px solid #e3e9f2; }
+.rtag.ai { background:#eef4ff; color:#2563c9; border:1px solid #c9d9f7; }
+.rtag.track { background:#eafaf0; color:#1c8f4e; border:1px solid #bfe8d0; }
+.rtag.rawtype { background:#f4f4f6; color:#7c8aa5; border:1px dashed #d4dae6; }
+.r-fields { display:flex; gap:6px 26px; flex-wrap:wrap; margin-top:9px; font-size:13px; color:#5a6b85; }
+.r-fields .f b { color:#33455f; font-weight:600; }
+.r-fields .f b.money { color:var(--red); }
+.owner-tag { font-size:10px; background:#f2f5fa; border:1px solid #e3e9f2; border-radius:3px; padding:0 4px; margin-left:4px; color:#7c8aa5; }
+.r-ai { margin-top:9px; background:#f5f9ff; border:1px dashed #c9d9f7; border-radius:6px; padding:7px 10px; font-size:12px; color:#33455f; line-height:1.9; }
+.r-ai .lab { color:var(--blue); font-weight:700; }
+.r-ai .w { background:#e7efff; border-radius:3px; padding:0 4px; font-weight:600; color:#1d4fb8; }
+.r-ai .pct { color:#98a5bb; font-size:11px; }
+.r-ai .flow { color:#5a6b85; }
+
+.bottom-bar { position:sticky; bottom:0; background:#fff; border:1px solid var(--line); border-radius:8px; margin-top:12px; padding:10px 16px; display:flex; align-items:center; gap:10px; box-shadow:0 -2px 14px rgba(22,48,94,.10); z-index:50; }
+.bottom-bar .bb-btn { background:#fff; border:1px solid #ccd8ea; border-radius:5px; padding:6px 14px; font-size:13px; color:#33455f; }
+.bottom-bar .bb-btn:hover { border-color:var(--blue); color:var(--blue); }
+.bb-right { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13px; color:#5a6b85; }
+.pager { display:flex; align-items:center; gap:4px; }
+.pager span.pg { min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #ccd8ea; border-radius:4px; }
+.pager span.pg.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+.pager .nav { cursor:pointer; padding:0 8px; height:26px; display:inline-flex; align-items:center; border:1px solid #ccd8ea; border-radius:4px; }
+
+/* ========== 右侧悬浮：AI小项 + AI搜词入口 ========== */
+.float-col { position:fixed; right:22px; bottom:64px; z-index:960; display:flex; flex-direction:column; align-items:center; gap:14px; transition:right .35s cubic-bezier(.4,0,.2,1); }
+body.drawer-open .float-col { right:calc(var(--drawer-w) + 22px); }
+@media (max-width:1280px) { body.drawer-open .float-col { right:22px; } }
+.robot { width:54px; height:54px; background:radial-gradient(circle at 32% 28%, #ffffff, #dfe9fa); border-radius:50%; border:2px solid #fff; box-shadow:0 4px 14px rgba(22,48,94,.22); display:flex; align-items:center; justify-content:center; font-size:26px; cursor:pointer; position:relative; }
+.robot em { position:absolute; bottom:-20px; font-style:normal; font-size:11px; color:#5a6b85; background:#fff; border:1px solid var(--line); padding:1px 7px; border-radius:9px; white-space:nowrap; }
+.btn-ai { position:relative; width:58px; height:58px; border-radius:50%; border:2.5px solid #fff; background:linear-gradient(135deg,#2f6fd8,#7a4fd0); box-shadow:0 4px 16px rgba(64,72,204,.45); color:#fff; font-size:25px; display:flex; align-items:center; justify-content:center; transition:transform .25s; }
+.btn-ai:hover { transform:scale(1.08); }
+.btn-ai em { position:absolute; bottom:-21px; font-style:normal; font-size:11px; font-weight:700; color:#fff; background:linear-gradient(135deg,#2f6fd8,#7a4fd0); padding:2px 9px; border-radius:10px; white-space:nowrap; box-shadow:0 2px 8px rgba(64,72,204,.35); }
+.btn-ai .newdot { position:absolute; top:-2px; right:-2px; background:var(--red); color:#fff; font-size:9px; font-weight:700; border-radius:8px; padding:1px 4px; border:1.5px solid #fff; }
+.btn-ai.att { animation:aiPulse 1.6s ease-in-out 3; }
+@keyframes aiPulse { 0%,100%{ box-shadow:0 4px 16px rgba(64,72,204,.45);} 50%{ box-shadow:0 0 0 12px rgba(64,72,204,.14);} }
+/* 入口悬浮提示 */
+.tip { position:absolute; right:70px; top:50%; transform:translateY(-50%); background:#1f2d3d; color:#fff; font-size:12px; line-height:1.7; padding:9px 12px; border-radius:8px; width:210px; opacity:0; pointer-events:none; transition:opacity .25s; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+.tip::after { content:''; position:absolute; right:-5px; top:50%; margin-top:-5px; border:5px solid transparent; border-left-color:#1f2d3d; border-right:0; }
+.tip b { color:#ffd76e; }
+.btn-ai-wrap { position:relative; }
+.btn-ai-wrap:hover .tip { opacity:1; }
+.tip.show1 { opacity:1; }
+
+/* ========== 对话侧栏 ========== */
+body.drawer-open .float-col { display:none; }
+body.drawer-open #wm { right:var(--drawer-w); }
+@media (max-width:800px) { body.drawer-open #wm { right:0; bottom:calc(100dvh - var(--top-h) - 34dvh); } }
+.drawer { position:fixed; top:var(--top-h); right:0; bottom:0; width:var(--drawer-w); display:flex; flex-direction:column; z-index:950; color:#16203c; border-left:1px solid #dce5f6; box-shadow:-4px 0 14px #294da009; background:radial-gradient(ellipse at top left,#e6efff 0,transparent 53%),linear-gradient(126deg,#f5f8ff,#fff 57%,#f1f5ff); transform:translateX(104%); visibility:hidden; transition:transform .32s ease,visibility 0s .32s; --pad:clamp(18px,1.5vw,28px); }
+body.drawer-open .drawer { transform:none; visibility:visible; transition-delay:0s; }
+.drawer button { color:inherit; border:none; background:none; font-size:inherit; }
+.drawer :focus-visible, .sr-field select:focus-visible, .sr-logic:focus-visible { outline:2px solid #537dfa; outline-offset:2px; }
+.drawer svg { display:block; flex-shrink:0; }
+.chat-head { display:flex; align-items:flex-start; gap:10px; flex:none; padding:24px var(--pad) 15px; }
+.chat-brand { flex:none; margin-top:1px; filter:drop-shadow(0 4px 5px #3379e72a); }
+.chat-heading { flex:1; min-width:0; }
+.chat-heading h1 { font-size:clamp(23px,1.82vw,30px); line-height:1.3; color:#121c3d; letter-spacing:.3px; }
+.profile { display:flex; align-items:center; margin-top:6px; font-size:13px; line-height:1.6; color:#243254; }
+.profile[hidden],.drawer [hidden] { display:none!important; }
+.profile b { white-space:nowrap; }
+.profile button { display:flex; align-items:center; min-width:0; gap:4px; color:#1462de; }
+.profile span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chat-head .ic-btn { color:#7e8aa2; display:grid; place-items:center; height:31px; width:31px; border-radius:8px; flex:none; }
+.chat-head .ic-btn:hover { color:var(--blue); background:#dfe9fe; }
+.chat-head .ic-btn + .ic-btn { margin-left:-6px; }
+.chat-log { min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; padding:5px var(--pad) 22px; scroll-padding-top:10px; font-size:14px; line-height:1.85; overflow-wrap:anywhere; }
+.chat-log::-webkit-scrollbar { width:5px; }
+.chat-log::-webkit-scrollbar-thumb { background:#bbcbe270; }
+.intro { padding-top:clamp(26px,8vh,100px); }
+.intro h2 { font-size:22px; color:#162553; margin-bottom:6px; line-height:1.5; }
+.intro p { font-size:14px; line-height:1.85; color:#566786; }
+.examples { margin-top:30px; }
+.examples h3 { color:#75839d; font-size:13px; font-weight:500; margin-bottom:10px; }
+.examples button { display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; background:#ffffffc9; text-align:left; border:1px solid #e2eaf9; border-radius:12px; padding:13px 15px; margin:10px 0; color:#34476b; line-height:1.65; box-shadow:0 3px 10px #375fa006; transition:border-color .2s,background .2s; }
+.examples button span { min-width:0; overflow-wrap:anywhere; }
+.examples button svg { color:#7495da; }
+.examples button:hover,.next button:hover { color:#125ed2; background:#f3f7ff; border-color:#a9c6ff; }
+.turn { display:flow-root; }
+.turn + .turn { margin-top:26px; }
+.question { width:fit-content; max-width:87%; padding:10px 16px; background:#e6dcfc; color:#212442; border-radius:19px 19px 2px 19px; margin:3px 0 17px auto; white-space:pre-wrap; line-height:1.65; }
+.reply { color:#232e46; }
+.reply h3 { font-size:15px; line-height:1.7; color:#121d39; margin:18px 0 6px; font-weight:700; }
+.reply h3:first-child { margin-top:0; }
+.reply p { margin:4px 0; }
+.reply .plan { padding:2px 0 3px; font-weight:650; color:#223051; }
+.reply .hint { font-size:13px; line-height:1.75; color:#63718b; margin:6px 0; }
+.reply details { margin:9px 0; }
+.reply summary { cursor:pointer; color:#315eae; list-style:none; font-size:13px; display:flex; gap:7px; align-items:center; width:fit-content; }
+.reply summary::-webkit-details-marker { display:none; }
+.reply summary::after { content:''; width:6px; height:6px; border-bottom:1.5px solid; border-right:1.5px solid; transform:translateY(-2px) rotate(45deg); }
+.reply details[open] summary::after { transform:translateY(2px) rotate(225deg); }
+.key-line { position:relative; margin:7px 0; padding:8px 60px 8px 12px; background:#f1f5ffbd; border-radius:8px; line-height:1.8; color:#253659; }
+.key-line b { color:#274d94; font-size:13px; font-weight:600; white-space:nowrap; }
+.key-line .word { font-weight:400; line-height:inherit; text-align:left; display:inline; max-width:100%; overflow-wrap:anywhere; }
+.key-line .word:hover { color:#125ed2; text-decoration:underline; }
+.key-line .copy, .reply .action { display:inline-flex; gap:4px; align-items:center; color:#2c68d5; font-size:12px; white-space:nowrap; line-height:24px; padding:1px 4px; border-radius:5px; }
+.key-line .copy { position:absolute; top:8px; right:7px; }
+.key-line .copy:hover,.reply .action:hover { background:#e5eeff; color:#1151c2; }
+.drawer button.copied { color:#06845a; }
+.next { display:flex; gap:7px; flex-wrap:wrap; margin-top:11px; }
+.next button { color:#345eac; background:#ffffffca; border:1px solid #d5e2fc; font-size:13px; line-height:1.5; border-radius:15px; padding:5px 12px; }
+.reply .action { color:#77849e; margin:8px 12px 0 0; }
+.thinking { display:flex; align-items:center; gap:8px; font-weight:600; color:#314369; }
+.thinking::before { content:''; width:15px; height:15px; border-radius:50%; border:2px solid #d5dffb; border-top-color:#627ce7; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.chat-foot { flex:none; padding:8px calc(var(--pad) - 3px) 11px; }
+.composer { background:#fff; border:1px solid #e5ebf9; border-radius:14px; padding:14px 14px 10px; box-shadow:0 2px 16px #375cac0d; transition:border-color .15s; }
+.composer:focus-within { border-color:#afc6ff; box-shadow:0 2px 15px #426be014; }
+.composer textarea { display:block; width:100%; min-height:clamp(54px,8vh,100px); max-height:min(21vh,185px); resize:none; border:none; font-size:14px; line-height:1.65; background:transparent; color:#1c2946; }
+.composer textarea::placeholder { color:#99a3b6; }
+.composer textarea:focus-visible { outline:none; }
+.compose-row { display:flex; align-items:center; justify-content:space-between; color:#828fa6; font-size:12px; margin-top:8px; }
+.compose-row .send { color:white; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#548fff,#965df8); transition:opacity .15s,transform .15s; }
+.compose-row .send:disabled { opacity:.56; cursor:default; }
+.compose-row .send:not(:disabled):hover { transform:scale(1.05); }
+.chat-note { text-align:center; color:#8190aa; font-size:12px; padding-top:9px; }
+.copy-error { margin:8px 0; color:#925414; font-size:13px; }
+.copy-error textarea { display:block; width:100%; font-size:14px; line-height:1.6; border:1px solid #edcf96; padding:6px; border-radius:5px; }
+.search-row .sr-field select { appearance:auto; border:none; border-right:1px solid #e2e8f4; padding:0 5px; }
+.search-row select.sr-logic { border:none; cursor:pointer; }
+.sr-logic option { color:#33455f; background:white; }
+.sr-field.glow { outline:3px solid #ffd663; box-shadow:0 0 0 6px #ffde7e50; }
+body.drawer-open .tag-cloud { max-height:55px; overflow:auto; }
+body.drawer-open .sr-field { flex:1 1 180px; min-width:158px; }
+body.drawer-open .sr-field input { min-width:0; }
+body.drawer-open .container { padding-inline:12px; }
+body.drawer-open .btn-search { padding-inline:18px; }
+body.drawer-open .btn-adv { padding-inline:9px; }
+@media (max-width:1370px) {
+  body.drawer-open .sidebar { display:none; }
+  body.drawer-open .main { margin-left:0; }
+  body.drawer-open .spec-btn { display:none; }
+}
+@media (max-width:1150px) {
+  .tb-right > span:not(.tb-crm,.tb-user) { display:none; }
+  .sidebar { width:175px; }
+  .main { margin-left:175px; }
+  .bottom-bar { flex-wrap:wrap; }
+  .bottom-bar .bb-btn { padding:5px 8px; }
+  body.drawer-open .search-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+  body.drawer-open .sr-field { min-width:0; }
+  body.drawer-open .btn-adv { display:none; }
+  body.drawer-open .sr-logic { justify-self:stretch; height:34px; }
+  .banner-tabs { gap:12px; flex-wrap:wrap; }
+  .fl-date { flex-wrap:wrap; }
+}
+@media (max-width:800px) {
+  .sidebar,.topbar a:nth-child(n+4),.tb-right .tb-crm,.spec-btn { display:none; }
+  .topbar { padding:0 8px; }
+  .topbar a.tab { padding:0 7px; }
+  .main { margin-left:0; }
+  body.drawer-open .main { margin-right:0; height:34dvh; overflow:auto; padding-bottom:0; }
+  .drawer { width:100%; top:calc(var(--top-h) + 34dvh); transform:translateY(102%); border-top:1px solid #d5def4; }
+  .chat-head { padding:9px 14px 6px; align-items:center; }
+  .chat-heading h1 { font-size:19px; }
+  .profile { margin-top:1px; }
+  .intro { padding-top:5px; }
+  .intro h2 { font-size:18px; }
+  .examples { margin-top:10px; }
+  .composer textarea { min-height:36px; max-height:11dvh; }
+  .chat-foot { padding:5px 12px; }
+  .composer { padding:9px 11px; }
+  .compose-row { margin-top:2px; }
+  .chat-note { padding-top:3px; font-size:11px; }
+  .bottom-bar { position:static; }
+  .banner { padding:10px; }
+  .banner-tabs { gap:8px; }
+  .banner-tabs a { font-size:12px; }
+  .search-row .sr-field { min-width:0; }
+  .sr-field input { min-width:0; }
+  .toast { width:90%; }
+}
+@media (prefers-reduced-motion:reduce) { .drawer,.main { transition:none; } }
+
+/* Toast */
+.toast { position:fixed; left:50%; bottom:86px; transform:translate(-50%,20px); background:rgba(31,45,61,.94); color:#fff; font-size:13px; padding:10px 18px; border-radius:8px; z-index:10001; opacity:0; pointer-events:none; transition:all .3s; box-shadow:0 8px 24px rgba(0,0,0,.28); max-width:520px; text-align:center; line-height:1.7; }
+.toast.on { opacity:1; transform:translate(-50%,0); }
+.toast b { color:#ffd76e; }
+
+/* 说明浮层 */
+.spec-btn { position:fixed; left:18px; bottom:18px; z-index:960; background:#fff; border:1px solid #ccd8ea; color:#33455f; font-size:12px; padding:7px 14px; border-radius:18px; box-shadow:0 3px 12px rgba(22,48,94,.14); }
+.spec-btn:hover { border-color:var(--blue); color:var(--blue); }
+.modal-mask { position:fixed; inset:0; background:rgba(15,30,55,.45); z-index:10000; display:none; align-items:center; justify-content:center; padding:24px; }
+.modal-mask.on { display:flex; }
+.modal { background:#fff; border-radius:12px; width:760px; max-width:96vw; max-height:88vh; overflow-y:auto; padding:26px 30px; position:relative; }
+.modal h3 { font-size:17px; color:var(--navy); margin-bottom:4px; }
+.modal .m-sub { font-size:12px; color:#98a5bb; margin-bottom:16px; }
+.modal h4 { font-size:14px; color:var(--navy); margin:16px 0 8px; display:flex; align-items:center; gap:7px; }
+.modal h4::before { content:''; width:4px; height:14px; background:var(--blue); border-radius:2px; }
+.modal ul { font-size:13px; color:#33455f; line-height:2.0; padding-left:20px; }
+.modal ul b { color:var(--navy); }
+.modal .m-x { position:absolute; top:14px; right:16px; background:#f2f5fa; border:0; width:28px; height:28px; border-radius:6px; color:#5a6b85; font-size:13px; }
+.demo-steps { background:#f5f9ff; border:1px solid #d3e2f7; border-radius:8px; padding:12px 16px; font-size:13px; color:#33455f; line-height:2.1; }
+.demo-steps b { color:var(--blue); }
+</style>
+<link rel="stylesheet" href="./prototype-nav.css">
+</head>
+<body data-prototype="search">
+<nav class="prototype-nav" aria-label="原型导航">
+  <span class="prototype-nav-label">原型导航</span>
+  <a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v16m0-8h6a4 4 0 0 0 4-4V6m0 0-3 3m3-3 3 3m-7 3a4 4 0 0 1 4 4v2m0 0-3-3m3 3 3-3"/></svg>智能体意图路由</a>
+  <a href="./ai-keyword-agent-prototype.html#chat" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a7 7 0 0 1-7 7H8l-4 3v-5a7 7 0 1 1 16-5ZM8 11h6m-6 3h4"/></svg>AI 搜索顾问</a>
+</nav>
+
+<div id="wm"></div>
+
+<!-- ========== 顶栏 ========== -->
+<header class="topbar">
+  <a class="tab on" href="javascript:;">项目信息</a>
+  <a class="tab" href="javascript:;">招投标</a>
+  <a class="tab" href="javascript:;">找客户</a>
+  <a class="tab" href="javascript:;">找人脉</a>
+  <a class="tab" href="javascript:;">找渠道</a>
+  <div class="tb-right">
+    <span class="tb-crm">中项网CRM系统</span>
+    <span class="tb-wx">微信商机订阅助手🔥</span>
+    <span>帮助中心</span><span>关于我们</span><span>服务中心</span>
+    <span class="tb-bell">🔔<i>18</i></span>
+    <span class="tb-user">中项网 ▾</span>
+  </div>
+</header>
+
+<!-- ========== 左侧导航 ========== -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="brand">中项网 <span class="sx">SIEMENS</span></div>
+    <div class="sb-slogan">智联工业 · 共创无限<br>全球资源对接 · 智能制造协同 · 数字化生态共建</div>
+  </div>
+  <div class="sb-badges"><span class="badge-y">中项通定制版</span><span class="badge-b">中项网尊享版</span></div>
+  <nav class="sb-menu">
+    <div class="sb-item grp">中项网标准版</div>
+    <div class="sb-item grp">找商机</div>
+    <div class="sb-sub">
+      <div class="sb-item on"><span class="ic">📄</span>项目信息</div>
+      <div class="sb-item"><span class="ic">🛒</span>中项采</div>
+      <div class="sb-item"><span class="ic">📋</span>招投标</div>
+      <div class="sb-item"><span class="ic">🗺️</span>土地及前期</div>
+      <div class="sb-item"><span class="ic">🤝</span>项目引荐服务</div>
+    </div>
+    <div class="sb-item"><span class="ic">🏢</span>找客户</div>
+    <div class="sb-item"><span class="ic">👤</span>找人脉</div>
+    <div class="sb-item"><span class="ic">🔗</span>找渠道</div>
+    <div class="sb-item"><span class="ic">🎯</span>目标商机</div>
+    <div class="sb-item"><span class="ic">🌏</span>海外商机</div>
+    <div class="sb-item"><span class="ic">📊</span>CRM</div>
+  </nav>
+  <div class="sb-foot">客成顾问<br><b>中项网客服</b><br>原型演示</div>
+</aside>
+
+<!-- ========== 主区 ========== -->
+<main class="main">
+  <div class="container">
+
+    <!-- 搜索横幅 -->
+    <section class="banner">
+      <div class="banner-tabs">
+        <a href="javascript:;">全部项目</a>
+        <a class="on" href="javascript:;">拟在建项目</a>
+        <a href="javascript:;">原始项目</a>
+        <a href="javascript:;">审批资讯</a>
+      </div>
+      <div class="search-row" id="searchRow">
+        <div class="sr-field">
+          <select class="fld" id="f1" aria-label="第一组搜索字段"><option value="title">按标题</option><option value="product">按产品词</option><option value="detail">按详情</option></select>
+          <input id="q1" aria-label="第一组关键词" value="智能制造，智能工厂，产线改造，工厂物流" placeholder="输入标题关键词，多个词用中文逗号分隔" spellcheck="false">
+        </div>
+        <select class="sr-logic" id="logic" aria-label="两组条件的关系"><option value="and">并且</option><option value="or">或者</option></select>
+        <div class="sr-field">
+          <select class="fld" id="f2" aria-label="第二组搜索字段"><option value="product">按产品词</option><option value="title">按标题</option><option value="detail">按详情</option></select>
+          <input id="q2" aria-label="第二组关键词" value="AGV，AGV小车，AGV叉车，无人叉车，智能仓储" placeholder="可粘贴AI推荐的词组，词间用中文逗号分隔" spellcheck="false">
+        </div>
+        <button class="btn-search" id="btnSearch">搜 索</button>
+        <button class="btn-adv">高级搜索</button>
+      </div>
+      <div class="tag-cloud">
+        <span class="t-label">定制搜索：</span>
+        <a href="javascript:;">上海甲佳智能</a><a href="javascript:;">星邦</a><a href="javascript:;">交通（汽车）</a><a href="javascript:;">石油化工</a><a href="javascript:;">半导体</a><a href="javascript:;">数据中心</a><a href="javascript:;">储能</a><a href="javascript:;">自动化</a><a href="javascript:;">北京紫电捷控</a><a href="javascript:;">威图电子</a><a href="javascript:;">上海甲佳智能立库</a><a href="javascript:;">上海融钦电气-华东…</a><a href="javascript:;">艾比森</a><a href="javascript:;">HDPE土工膜</a><a href="javascript:;">算力新疆9月</a><a href="javascript:;">算力内蒙9月</a><a href="javascript:;">电力新疆9月</a><a href="javascript:;">电力内蒙9月</a><a href="javascript:;">甲方单位职责</a><a href="javascript:;">酒店早期项目</a><a href="javascript:;">电力投资金额20亿…</a><a href="javascript:;">环保0228</a><a href="javascript:;">后台1008</a>
+      </div>
+    </section>
+
+    <!-- 筛选条 -->
+    <section class="filters">
+      <div class="fl-row">
+        <span class="fl-label">筛选条件：</span>
+        <span class="fl-sel">行业 ▾</span><span class="fl-sel">地区 ▾</span><span class="fl-sel">项目阶段 ▾</span><span class="fl-sel">投资额 ▾</span><span class="fl-sel">热门专题 ▾</span><span class="fl-sel">采购置信度 ▾</span>
+        <span class="fl-date">近30天 <b>2026-11-19 – 2026-12-18</b> ▾</span>
+        <span class="fl-link">保存为搜索模板</span>
+        <span class="fl-link fl-clear">清空</span>
+      </div>
+      <div class="fl-row">
+        <span class="fl-custom">自定义 ▾ <span class="fl-ai-date">预计采购开始时 – 预计采购结束时 <span class="x">✕</span></span></span>
+        <span class="fl-note">AI预测采购时间，仅供参考</span>
+      </div>
+      <div class="fl-row chips">
+        <span class="chip"><b>行业：</b>机械电子电器/机械/整车/零配… +18 <span class="x">✕</span></span>
+        <span class="chip"><b>项目阶段：</b>编项目建议书/编项目申请报告… +16 <span class="x">✕</span></span>
+      </div>
+    </section>
+
+    <!-- 结果头 -->
+    <div class="result-head" id="resultHead">
+      <span class="warn">⚠</span> 已为您找到<b>8条</b>项目信息，（拟在建项目 <b>7</b> 条，原始项目 <b>1</b> 条 <a href="javascript:;">看原始 &gt;</a>）；审批资讯 33 条 <a href="javascript:;">看审批资讯 &gt;</a>
+    </div>
+
+    <nav class="result-tabs">
+      <a class="on" href="javascript:;">全部</a><a href="javascript:;">VIP项目</a><a href="javascript:;">跟踪项目</a><a href="javascript:;">独家项目</a><a href="javascript:;">商机推荐</a><a href="javascript:;">参考</a>
+      <div class="rt-right">
+        <span>默认排序 ▾</span>
+        <label><input type="checkbox">仅查看首发</label>
+        <label><input type="checkbox">仅查看预计采购</label>
+        <label><input type="checkbox">仅看最新版本</label>
+        <span>更多 ▾</span>
+      </div>
+    </nav>
+
+    <div id="resultList"></div>
+
+    <div class="bottom-bar">
+      <label style="font-size:13px;color:#33455f;"><input type="checkbox"> 全选</label>
+      <button class="bb-btn">加入CRM</button><button class="bb-btn">分发</button><button class="bb-btn">导出</button><button class="bb-btn">收藏</button>
+      <div class="bb-right">
+        共 <b id="cntBottom">8</b> 条
+        <span class="pager"><span class="nav">‹</span><span class="pg on">1</span><span class="nav">›</span></span>
+        前往 <input style="width:36px;border:1px solid #ccd8ea;border-radius:4px;padding:3px;text-align:center;"> 页
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ========== 右侧悬浮入口 ========== -->
+<div class="float-col">
+  <div class="robot">🤖<em>AI小项</em></div>
+  <div class="btn-ai-wrap">
+    <div class="tip" id="aiTip"><b>不知道怎么搜？</b><br>说说您的业务，获取项目搜索词。</div>
+    <button class="btn-ai" id="btnAI" aria-controls="drawer" aria-expanded="false" title="AI 搜索顾问">✨<span class="newdot" id="newdot">新</span><em>AI搜词</em></button>
+  </div>
+</div>
+
+<!-- ========== AI 搜索顾问 ========== -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l1-5L17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19l-5 1Zm9 0h8"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 4H7a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h9a4 4 0 0 0 4-4v-5M10 14l1-4 8-8 3 3-8 8-4 1Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<aside class="drawer" id="drawer" aria-labelledby="chatTitle" inert>
+  <header class="chat-head">
+    <svg class="chat-brand" width="40" height="42" viewBox="0 0 44 46" aria-hidden="true">
+      <defs>
+        <linearGradient id="gem" x1=".1" x2=".85" y1="0" y2="1"><stop stop-color="#b7e7ff"/><stop offset=".5" stop-color="#4188ff"/><stop offset="1" stop-color="#7762ff"/></linearGradient>
+        <linearGradient id="facet"><stop stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#beedff" stop-opacity=".2"/></linearGradient>
+      </defs>
+      <path fill="#d3e6ff" stroke="white" stroke-width="1.6" d="m18 4 4 0 15 8 2 4v15l-2 4-15 9h-5L3 35l-2-4V16l2-4Z"/>
+      <path fill="url(#gem)" d="M20 6 35 14 36 31 20 41 5 32 4 15Z"/>
+      <path fill="url(#facet)" d="M20 6 35 14 17 18 5 32 4 15Z"/>
+      <path fill="#8ce4ff" opacity=".45" d="m5 32 15 9 16-10-14 4Z"/>
+      <text x="20" y="30" text-anchor="middle" fill="white" font-size="18" font-weight="800" font-family="Arial">AI</text>
+      <path fill="#438bff" d="M37 0Q38 6 44 7Q38 8 37 14Q36 8 30 7Q36 6 37 0"/>
+    </svg>
+    <div class="chat-heading">
+      <h1 id="chatTitle">AI 搜索顾问</h1>
+      <div class="profile" id="profile" hidden><b id="profileLabel">您的主营产品：</b><button id="editBusiness" title="在对话框中修改主营产品"><span id="business"></span><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-edit"/></svg></button></div>
+    </div>
+    <button class="ic-btn" id="newChat" title="新对话" aria-label="新对话" hidden><svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-new"/></svg></button>
+    <button class="ic-btn" id="dwClose" title="收起（Esc）" aria-label="收起搜索顾问"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="搜索顾问对话记录" tabindex="0">
+    <div class="intro" id="intro">
+      <h2>您想找什么项目？</h2>
+      <p>发来公司名称、主营产品或一句需求，我会帮您整理标题词和产品词，复制到左侧就能试搜。</p>
+      <div class="examples" id="examples"><h3>试试这样问</h3></div>
+    </div>
+  </div>
+  <footer class="chat-foot">
+    <div class="composer">
+      <textarea id="message" rows="2" maxlength="4000" aria-label="发送业务描述或追问" placeholder="输入公司名称、产品业务，或想找的项目…"></textarea>
+      <div class="compose-row"><span>Enter 发送 · Ctrl+Enter 换行</span><button class="send" id="send" aria-label="发送" title="发送" disabled></button></div>
+    </div>
+    <div class="chat-note">原型演示 · 搜索建议仅供参考，请结合实际业务确认</div>
+  </footer>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<button class="spec-btn" id="specBtn">原型交互说明</button>
+<div class="modal-mask" id="specMask">
+  <div class="modal">
+    <button class="m-x" id="specX" aria-label="关闭说明">✕</button>
+    <h3>AI 搜索顾问 · 对话演示</h3>
+    <div class="m-sub">本地示例数据，不调用线上百炼应用，也不会访问输入的网址。左侧为示例项目。</div>
+    <h4>用三句话演示连续追问</h4>
+    <div class="demo-steps">打开右下角「AI搜词」，发送第一条例句。接着回复「制造业」，再问「客户关注哪些阶段的项目」。每轮会带上前文，调整建议。</div>
+    <h4>复制到左侧试搜</h4>
+    <ul><li>依次复制标题词、产品词，选中左侧对应框中的旧内容再粘贴。每次只复制一行关键词，以中文逗号分隔。点一个词可单独复制。</li><li>同一组内任一词命中即可，两组之间可选「并且」或「或者」。复制不会替换任何已有条件。</li><li>收起顾问保留本页的对话和草稿；点右上角「新对话」重新开始。左侧检索不会清空对话。</li></ul>
+  </div>
+</div>
+
+<script>
+/* ================= 演示数据 ================= */
+var PROJECTS = [
+ {type:'nb', title:'杭州亿咖通先进制造有限公司智能工厂数字化改造项目', inv:'1260', stage:'备案', field:'电子/厂房', region:'浙江省杭州市', date:'2026-12-18', owner:'杭州亿咖通先进制造有限公司', ownerType:'有限责任公司', tags:[['vip','VIP'],['du','独家 🔥'],['plain','首发'],['ai','人工智能']], ai:[['AGV小车','96%'],['堆垛机','92%'],['RGV穿梭车','90%']], flow:'AGV按路径精准搬运 -&gt; 送达SMT线边缓存站 -&gt; MES触发上料任务 -&gt; 组测线工单执行', match:'智能工厂 AGV小车 SMT'},
+ {type:'nb', title:'理奇锂电设备智能制造生产基地及研发中心项目', inv:'200000', stage:'施工图设计', field:'设备制造/实验研发中心/生产基地', region:'江苏省无锡市', date:'2026-12-17', owner:'无锡理奇锂电装备有限公司', ownerType:'有限责任公司', tags:[['vip','VIP'],['track','跟踪2'],['plain','锂电'],['ai','人工智能']], ai:[['AGV叉车','91%'],['输送系统','85%']], flow:'电芯段自动上料 -&gt; AGV叉车转运极片 -&gt; 化成分容立体缓存 -&gt; 成品输送线入库', match:'智能制造 锂电'},
+ {type:'nb', title:'武汉某汽车零部件企业AGV小车集群与智能仓储改造项目', inv:'3800', stage:'工程设计', field:'汽车零部件/智能仓储', region:'湖北省武汉市', date:'2026-12-16', owner:'武汉某汽车零部件有限公司', ownerType:'有限责任公司', tags:[['vip','VIP']], ai:[['AGV小车','93%'],['无人叉车','87%']], flow:'冲压件托盘化 -&gt; AGV小车按单配送 -&gt; 智能仓储分区缓存 -&gt; 线边按序供料', match:'AGV小车 智能仓储 无人叉车 汽车零部件'},
+ {type:'nb', title:'宁波某新能源电池智能工厂物流自动化一期项目', inv:'45000', stage:'备案', field:'新能源电池/厂房物流', region:'浙江省宁波市', date:'2026-12-15', owner:'宁波某新能源科技有限公司', ownerType:'有限责任公司', tags:[['vip','VIP'],['plain','首发']], ai:[['AGV','91%'],['智能仓储','85%']], flow:'极卷下线 -&gt; 智能工厂物流调度 -&gt; AGV牵引转运 -&gt; 成品无人叉车装车', match:'智能工厂 工厂物流 AGV 智能仓储'},
+ {type:'nb', title:'苏州某生物制药企业自动化立体仓库（立库）建设项目', inv:'8600', stage:'工程设计', field:'医药仓储/厂房', region:'江苏省苏州市', date:'2026-12-14', owner:'苏州某生物制药股份有限公司', ownerType:'股份有限公司', tags:[['du','独家 🔥'],['plain','首发']], ai:[['堆垛机','94%'],['输送系统','88%'],['穿梭车','81%']], flow:'成品托盘入库 -&gt; 堆垛机自动存取 -&gt; 穿梭车巷道接驳 -&gt; 输送系统直发产线', match:'自动化立体仓库 立库 堆垛机 穿梭车 输送系统'},
+ {type:'nb', title:'广东某家电龙头产线改造及数字化升级项目', inv:'15000', stage:'工程设计', field:'家电制造/生产厂房', region:'广东省佛山市', date:'2026-12-13', owner:'广东某家电集团有限公司', ownerType:'有限责任公司', tags:[['vip','VIP'],['track','跟踪1']], ai:[['输送系统','83%']], flow:'注塑件自动化上线 -&gt; 总装线节拍重排 -&gt; 成品分拣数字化看板', match:'产线改造 数字化改造 智能制造 家电'},
+ {type:'nb', title:'合肥某半导体封测智能仓储与RGV穿梭车系统项目', inv:'9800', stage:'施工图设计', field:'半导体/封测厂房', region:'安徽省合肥市', date:'2026-12-12', owner:'合肥某半导体有限公司', ownerType:'有限责任公司', tags:[['ai','人工智能'],['plain','首发']], ai:[['RGV穿梭车','95%'],['堆垛机','89%']], flow:'晶圆盒RGV穿梭车接驳 -&gt; 洁净立体库缓存 -&gt; 按批配方自动出库', match:'智能仓储 RGV穿梭车 半导体'},
+ {type:'raw', title:'山东某食品集团立体库输送系统及堆垛机扩建项目', inv:'5200', stage:'备案', field:'食品仓储/设备采购', region:'山东省潍坊市', date:'2026-12-11', owner:'山东某食品集团有限公司', ownerType:'有限责任公司', tags:[['rawtype','原始项目']], ai:[['堆垛机','90%'],['输送系统','86%']], flow:'原料托盘码垛 -&gt; 堆垛机入库 -&gt; 输送系统联动灌装车间', match:'立体库 输送系统 堆垛机 食品'},
+ {type:'raw', title:'某物流科技无人叉车与AGV叉车队列采购项目', inv:'2400', stage:'设备采购', field:'物流装备/采购', region:'上海市', date:'2026-12-10', owner:'某物流科技有限公司', ownerType:'有限责任公司', tags:[['rawtype','原始项目']], ai:[['无人叉车','96%'],['AGV叉车','92%']], flow:'月台无人叉车自动卸托 -&gt; AGV叉车队列分拣 -&gt; 出库月台调度', match:'无人叉车 AGV叉车 AGV 物流'},
+ {type:'nb', title:'佛山某陶瓷集团产线改造智能制造升级项目', inv:'7600', stage:'编项目建议书', field:'建材制造/生产厂房', region:'广东省肇庆市', date:'2026-12-09', owner:'佛山某陶瓷集团有限公司', ownerType:'有限责任公司', tags:[['plain','参考']], ai:[['输送系统','80%']], flow:'原料自动配料 -&gt; 压机连线改造 -&gt; 成品智能分拣包装', match:'产线改造 智能制造 陶瓷'}
+];
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast'); t.innerHTML = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2800);
+}
+/* ================= 左侧：示例项目检索 ================= */
+function doSearch(){
+  const queries = [1,2].map(n => ({
+    field:$('f'+n).value,
+    words:$('q'+n).value.split(/[，,、;；\n]+/).map(w=>w.trim()).filter(Boolean)
+  })).filter(q=>q.words.length);
+  const matched = PROJECTS.filter(p=>{
+    const fields = {title:p.title, product:p.ai.map(item=>item[0]).join(' '), detail:[p.title,p.match,p.field,p.flow,p.owner].join(' ')};
+    const matches = q=>q.words.some(w=>fields[q.field].toLowerCase().includes(w.toLowerCase()));
+    return !queries.length || ($('logic').value==='and' ? queries.every(matches) : queries.some(matches));
+  });
+  const words = queries.flatMap(q=>q.words).sort((a,b)=>b.length-a.length);
+  const reH = words.length ? new RegExp('('+words.map(escRe).join('|')+')','gi') : null;
+  function highlight(text){ return reH ? text.replace(reH,'<span class="hl" style="color:#dc2626">$1</span>') : text; }
+
+  var nb = 0, raw = 0, html = '';
+  matched.forEach(function(p){
+    if (p.type === 'nb') nb++; else raw++;
+    var title = highlight(p.title);
+    var tags = p.tags.map(function(t){ return '<span class="rtag ' + t[0] + '">' + t[1] + '</span>'; }).join('');
+    var aiWords = p.ai.map(function(a){ return '<span class="w">' + highlight(a[0]) + '</span><span class="pct">「' + a[1] + '」</span>'; }).join(' ');
+    html += '<div class="rcard">'
+      + '<div class="r-title-row"><div class="r-title">' + title + '</div></div>'
+      + '<div class="r-tags">' + tags + '</div>'
+      + '<div class="r-fields">'
+      + '<span class="f">投资额(万元)：<b class="money">' + p.inv + '</b></span>'
+      + '<span class="f">进展阶段：<b>' + p.stage + '</b></span>'
+      + '<span class="f">领域类型：<b>' + p.field + '</b></span>'
+      + '<span class="f">地区：<b>' + p.region + '</b></span>'
+      + '<span class="f">发布时间：<b>' + p.date + '</b></span>'
+      + '<span class="f">甲方单位：<b>' + p.owner + '</b><span class="owner-tag">' + p.ownerType + '</span></span>'
+      + '</div>'
+      + '<div class="r-ai"><span class="lab">AI⁺预测产品词：</span>' + aiWords + '<br><span class="lab">AI⁺预测工艺流程：</span><span class="flow">' + p.flow + '</span></div>'
+      + '</div>';
+  });
+  if (!matched.length) {
+    html = '<div class="rcard" style="text-align:center;color:#98a5bb;padding:34px 0;">未找到匹配项目（演示数据 10 条）——试试把 AI 推荐的词粘贴进来，或更换词组</div>';
+  }
+  $('resultList').innerHTML = html;
+  $('resultHead').innerHTML = '<span class="warn">⚠</span> 已为您找到<b>' + matched.length + '条</b>项目信息，（拟在建项目 <b>' + nb + '</b> 条，原始项目 <b>' + raw + '</b> 条 <a href="javascript:;">看原始 &gt;</a>）；审批资讯 33 条 <a href="javascript:;">看审批资讯 &gt;</a>';
+  $('cntBottom').textContent = matched.length;
+}
+$('btnSearch').addEventListener('click', function(){ doSearch(); toast('已按当前关键词检索（演示数据）'); });
+['q1','q2'].forEach(function(id){
+  $(id).addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing) doSearch(); });
+});
+
+/* ================= 右侧：连续对话 ================= */
+const logBox = $('chatLog'), draft = $('message');
+const examples = [
+  '浙江华叉智能装备有限公司 https://www.sinofork.com/',
+  '我们做自动化立体仓库总包，想找新建和改造项目',
+  '主营空压机、开关柜、变压器，怎么搜制造业项目？'
+];
+function element(tag, cls, text){
+  const node=document.createElement(tag);
+  if (cls) node.className=cls;
+  if (text) node.textContent=text;
+  return node;
+}
+function icon(name,size=15){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  for(const [key,value] of Object.entries({width:size,height:size,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'})) svg.setAttribute(key,value);
+  const use=document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#i-'+name);
+  svg.append(use);
+  return svg;
+}
+function setDrawer(open){
+  document.body.classList.toggle('drawer-open',open);
+  $('drawer').inert=!open;
+  $('btnAI').setAttribute('aria-expanded',String(open));
+  if(open){
+    $('newdot').hidden=true;
+    $('aiTip').classList.remove('show1');
+    draft.focus({preventScroll:true});
+    resizeDraft();
+  }else $('btnAI').focus({preventScroll:true});
+}
+$('btnAI').onclick=()=>setDrawer(true);
+$('dwClose').onclick=()=>setDrawer(false);
+function resizeDraft(){
+  draft.style.height='auto';
+  draft.style.height=draft.scrollHeight+'px';
+}
+function updateComposer(){
+  $('send').disabled=!pending && !draft.value.trim();
+  const label=pending?'停止回答':'发送';
+  $('send').title=label;
+  $('send').setAttribute('aria-label',label);
+  $('send').replaceChildren(icon(pending?'stop':'send',21));
+  resizeDraft();
+}
+function writeDraft(text){ draft.value=text; updateComposer(); draft.focus({preventScroll:true}); }
+function promptButton(text,example=false){
+  const button=element('button');
+  button.append(element('span','',text));
+  if(example) button.append(icon('arrow',16));
+  button.onclick=()=>{
+    if(pending) return;
+    if(draft.value.trim()) writeDraft(draft.value+'\n'+text);
+    else sendMessage(text);
+  };
+  return button;
+}
+examples.forEach(text=>$('examples').append(promptButton(text,true)));
+
+/* 本地原型的对话样例。只使用输入及预设示例，不访问网址。 */
+const topics=[
+  {id:'handling', test:/华叉|sinofork|叉车|AGV|搬运机器人|无人搬运|移动机器人/i, name:'厂内自动搬运', title:'智能物流，智能仓储，自动化立体仓库，立体库，工厂物流', product:'AGV，AGV小车，AGV叉车，智能仓储设备，穿梭车，堆垛机，无人叉车', extra:'RGV穿梭车，智能输送线，仓储货架', trial:'物流自动化，线边配送，仓储改造', advice:'如果只卖搬运设备，先看分项采购。遇到整库总包项目，可优先联系仓储集成商。'},
+  {id:'warehouse', test:/立体仓库|立体库|立库|堆垛机|甲佳|智能仓储|穿梭车|仓储系统|输送系统/, name:'立体仓库建设与改造', title:'自动化立体仓库，立体库，智能仓储，工厂物流', product:'堆垛机，穿梭车，输送系统，自动化立体仓库', extra:'RGV穿梭车，仓储货架，提升机', trial:'立库总包，仓库扩建，仓储改造', advice:'先看是否包含整库设计、设备集成和交付。单台堆垛机采购通常不属于整库总包。'},
+  {id:'power',test:/开关柜|变压器|配电|无功补偿|紫电|谐波治理|滤波装置|SVG/i,name:'供配电建设与改造',title:'变电站，配电室，供配电，增容改造',product:'开关柜，变压器，配电柜',extra:'断路器，电力电缆，母线槽',trial:'增容扩建，电能质量治理',advice:'先核对电压等级，再区分新建配电室和既有设备改造。'},
+  {id:'air',test:/空压机|压缩空气|空气压缩机|空压站/,name:'工厂压缩空气系统',title:'空压站，压缩空气，生产基地，厂房扩建',product:'空压机，空气压缩机',extra:'储气罐，冷冻式干燥机',trial:'节能改造，压缩空气系统',advice:'设备替换可关注节能改造；整站项目建议在公用工程设计时跟进。'},
+  {id:'water',test:/污水|水处理|废水|膜分离|超滤膜|净水/,name:'水处理工程',title:'污水处理，工业废水，再生水，中水回用',product:'污水处理设备，超滤膜，反渗透装置',extra:'加药装置，过滤器，水泵',trial:'提标改造，零排放',advice:'工业废水和市政污水的采购方不同，建议按服务对象分开试搜。'},
+  {id:'solar',test:/光伏|太阳能|储能/,name:'光伏与储能建设',title:'分布式光伏，光伏发电，储能电站',product:'光伏组件，逆变器，储能电池',extra:'箱式变电站，光伏支架',trial:'工商业储能，源网荷储',advice:'屋顶光伏和集中式电站的采购规模不同，建议分开搜索。'},
+  {id:'pump',test:/阀门|水泵|离心泵|泵阀/,name:'流体输送与管网',title:'供水工程，管网改造，泵站，污水处理',product:'水泵，离心泵，阀门',extra:'管件，流量计',trial:'设备更新，管道改造',advice:'按介质、口径和压力等级核对设备是否适用。'}
+];
+const sectors=[
+  [/制造业|制造企业|智能工厂|生产制造/,'制造业','智能制造，智能工厂，产线改造，工厂物流'],
+  [/医药|制药|药品/,'医药','生物制药，制药厂，医药仓储，药品生产基地'],
+  [/食品|饮料/,'食品','食品加工，食品生产，食品仓储，冷链物流'],
+  [/锂电|动力电池/,'锂电','锂电，电池生产，电芯，新能源电池'],
+  [/汽车|汽配/,'汽车制造','汽车零部件，整车，汽车制造，汽车生产基地'],
+  [/半导体|芯片/,'半导体','半导体，封测，集成电路，晶圆'],
+  [/电商|物流园|物流中心/,'物流','物流园，物流中心，配送中心，仓储物流']
+];
+const phases=[
+  [/早期|前期|立项|可研|规划|初步设计/,'前期规划与设计','新建，规划，建设，生产基地','在左侧「项目阶段」优先选备案、可研和初步设计。早期项目还没有设备清单时，先只搜标题。'],
+  [/招标|采购阶段|投标|采购期/,'设备采购与招标','设备采购，招标，采购，配套设备','重点看设备清单、标段和投标截止时间，再核对采购方及资格条件。'],
+  [/施工阶段|在建阶段|建设阶段|施工期/,'施工与安装','施工，安装，建设，配套工程','先确认设备包是否已经定标，再联系总包或安装单位。'],
+  [/只看改造|只要改造|改造阶段|技改阶段/,'改造升级','改造，扩建，升级，技改','优先核对旧设备型号、改造范围及停产窗口。']
+];
+let context={}, pending=null;
+const splitWords=text=>text ? [...new Set(text.split(/[，,、；;\n]+/).map(w=>w.trim()).filter(Boolean))] : [];
+function parseInput(text,previous){
+  const company=text.match(/[一-龥a-zA-Z0-9（）()]{2,40}?(?:有限公司|集团公司|股份公司|公司)/)?.[0]?.replace(/^(我来自|我是|我们是|我们叫)/,'');
+  const clean=text.replace(/https?:\/\/\S+/gi,'').replace(company||'','').trim();
+  const next=company && company!==previous.company ? {} : {...previous};
+  if(company) next.company=company;
+  const sector=sectors.filter(v=>v[0].test(clean)).pop();
+  if(sector) next.sector=sector;
+  if(/不限行业|所有行业|全部行业/.test(clean)) delete next.sector;
+  const phase=phases.find(v=>v[0].test(clean));
+  if(phase) next.phase=phase;
+  if(/不限阶段|全部阶段|所有阶段/.test(clean)) delete next.phase;
+  const region=clean.match(/北京|上海|天津|重庆|江苏|浙江|安徽|广东|山东|湖北|河北|四川|河南|福建|江西|湖南|广西|陕西|山西|云南|新疆|华东|华南|长三角|珠三角/)?.[0];
+  if(region) next.region=region;
+  if(/全国|不限地区/.test(clean)) delete next.region;
+  // 供货角色是对上文的补充，不是新的产品名称。
+  const supplier=/不做总包|只做设备|设备供应商|只卖设备|单机供货|设备供货/.test(clean);
+  const integrator=!supplier && /总包|集成商|系统集成/.test(clean);
+  const roleOnly=(supplier || integrator) && !topics.some(t=>t.test.test(clean)) && !/主营产品|主营业务/.test(clean);
+  const explicit=roleOnly ? '' : clean.match(/(?:主营产品|主营业务|主营|我们是做|我们做|我做|销售|供应(?!商)|专做|我们生产)[是为：:\s]*([^。！？?\n]+)/)?.[1]?.split(/[，,](?=想|希望|找|主要|怎么|请|客户|目标|只做|不做)/)[0]?.trim();
+  const matches=topics.filter(t=>t.test.test(explicit||clean));
+  const sample=/华叉|sinofork/i.test(text);
+  const topic=matches[0]||(sample?topics[0]:/甲佳/.test(text)?topics[1]:null);
+  if(topic || explicit){
+    next.topic=topic;
+    const words=matches.flatMap(t=>splitWords(t.product)).filter(w=>(explicit||clean).toLowerCase().includes(w.toLowerCase()));
+    next.products=explicit ? splitWords(explicit.replace(/的$/,'')).join('，') : words.length ? [...new Set(words)].join('，') : '';
+    if(sample && !explicit && !clean) next.sample=true;
+    else delete next.sample;
+  }
+  const isQuestion=/https?:|^你好|^您好|项目|阶段|怎么|如何|哪些|什么|搜索|商机|推荐|谢谢|不限|全国|太少|搜不到|没搜到|没有结果|[?？]/i.test(text);
+  if(!next.topic && !next.products && !roleOnly && !sector && !phase && !region && !isQuestion && clean.length<=45){
+    next.products=splitWords(clean.replace(/^[,，：:\s_-]+/,'')).join('，');
+  }
+  if(supplier){
+    next.role='设备供应';
+    if(next.products) next.products=next.products.replace(/(?:系统集成|总包)(?=，|$)/g,'');
+  }else if(integrator) next.role='系统集成';
+  return next;
+}
+function planFor(c){
+  const t=c.topic;
+  let title=c.sector?.[2] || t?.title || c.products;
+  let product=t?.product || c.products;
+  if(c.products && (!t || !['handling','warehouse'].includes(t.id))) product=c.products;
+  if(t?.id==='handling' && c.sector?.[1]==='制造业') product='AGV，AGV小车，AGV叉车，无人叉车，智能仓储设备，穿梭车，堆垛机';
+  if(c.role==='设备供应' && t?.id==='handling') product='AGV，AGV小车，AGV叉车，无人叉车';
+  if(c.role==='设备供应' && t?.id==='warehouse') product='堆垛机，穿梭车，输送系统';
+  if(c.phase) title=[...new Set([...splitWords(title).slice(0,3),...splitWords(c.phase[2])])].join('，');
+  return {title,product};
+}
+function buildReply(text,c){
+  const blocks=[];
+  const add=(type,value)=>blocks.push({type,value});
+  const heading=value=>add('heading',value), para=value=>add('text',value);
+  const words=(label,list,target)=>{ if(list) add('words',{label,list:splitWords(list),target}); };
+  const t=c.topic, sector=c.sector?.[1]||'', name=sector || '目标行业';
+  const {title,product}=planFor(c);
+  const area=c.region?c.region+'地区的':'';
+  const scope=(area+sector)||'相关';
+  if(/哪.{0,4}阶段|什么阶段|几个阶段|阶段怎么选|何时介入|什么时候跟进|哪个环节/.test(text)){
+    para(`在${scope}项目中，${c.role==='系统集成'?'做系统集成建议先抓前期设计，方案确定后再跟踪招采。':'做设备供应可以优先关注设计和采购两个阶段。'}${t?.id==='handling'?'以厂内搬运为例，设计期要确认物流路线，采购期要确认设备标段。':''}`);
+    phases.forEach((phase,i)=>{heading((i+1)+'. '+phase[1]);para(phase[3]);words('标题词',phase[2],'title');});
+    para('您想在方案确定前介入，还是直接找已经开始采购的项目？');
+    add('next',['只看早期项目','只看招标采购','只看改造项目']);
+    return blocks;
+  }
+  if(!product){
+    if(c.sector || c.phase){
+      para(`可以先找${area}${name}${c.phase?c.phase[1]+'阶段的':''}项目。`);
+      words('标题词',title,'title');
+      if(c.phase) para(c.phase[3]);
+    }else if(c.company || /https?:\/\//i.test(text)){
+      para(`收到${c.company?'“'+c.company+'”':'您发来的网址'}。仅凭名称或网址还不能判断主营产品。发一两个设备名称，或者粘贴一段公司介绍，我就能继续帮您选词。`);
+    }else para('您可以直接告诉我卖什么产品、做什么工程，或想找哪些客户。');
+    para('比如，您是做整套系统，还是供应其中的设备？');
+    add('next',['做自动化立体仓库总包','供应AGV叉车','主营开关柜、变压器']);
+    return blocks;
+  }
+  if(/太少|没有结果|搜不到|没搜到|放宽|扩大范围/.test(text)){
+    para(`建议先去掉产品词，只用${scope}项目标题试搜，再逐个加回设备名称。`);
+    words('标题词',c.sector?.[2]||t?.title||c.products,'title');
+    words('详情词',t?.trial||c.products,'detail');
+    para('如果仍然很少，先放宽地区或时间。您现在用的标题词和产品词分别是什么？');
+    return blocks;
+  }
+  heading('一、需求理解');
+  if(c.sample && !sector && !c.phase && !c.role) para(`以${c.company||'华叉'}为例，先按 AGV 搬运、智能仓储与立体库这几个方向找项目。若主营方向不同，请直接告诉我。`);
+  else if(c.role==='设备供应') para(`继续按${c.products||t.name}找${scope}项目，优先看单项设备采购和供货标段。`);
+  else if(c.role==='系统集成') para(`您关注${c.products||t.name}，建议优先找${area}${sector}有整套系统建设或改造需求的项目。`);
+  else para(`您想找${scope}${c.phase?'处于'+c.phase[1]+'阶段的':''}项目，重点关注${c.products||t.name}的应用机会。`);
+  heading('二、推荐搜索策略');
+  const line=c.phase?.[1] || (sector==='制造业' && t?.id==='handling'?'制造业产线配套':t?.name || c.products);
+  add('plan','主推方案 · '+line);
+  words('标题词',title,'title');
+  words(t?'产品词':'详情词',product,t?'product':'detail');
+  add('hint',c.phase?.[1]==='前期规划与设计'?c.phase[3]:t?'将两行分别粘贴到左侧「按标题」和「按产品词」，中间选“并且”。':'先按标题试搜，再切到「按详情」尝试业务原词。');
+  if(c.region) para('地区建议单独选“'+c.region+'”，不必写进关键词。');
+  if(t){
+    const alt=t.id==='handling' && sector==='制造业' ? ['产线物流改造','自动化产线，产线改造，智能物流','AGV小车，无人叉车，输送系统'] : [t.name+'配套',t.trial,t.extra];
+    add('more',{alt,exact:product,extra:t.extra,trial:t.trial});
+  }
+  heading('三、搜索提醒');
+  para(c.phase && c.phase!==phases[0]?c.phase[3]:c.role==='设备供应'?'建议先找设备采购标段。整包项目可通过总包或集成商跟进。':t?.advice||'如果项目标题中没有产品名称，建议换成客户的建设场景，再到详情中核对设备需求。');
+  heading('四、下一步');
+  if(!sector){para('您的主要客户集中在哪个行业？');add('next',['制造业','食品加工','医药行业','锂电行业']);}
+  else if(!c.phase){para('您想在项目早期介入，还是重点找设备采购机会？');add('next',['只看早期项目','只看招标采购','客户关注哪些阶段的项目？']);}
+  else {para('如果试搜结果不理想，告诉我哪类项目不合适，我再调整用词。');add('next',['搜不到，扩大范围','不限阶段','只做设备供应商']);}
+  return blocks;
+}
+
+/* 复制只写剪贴板，不改变左侧条件、滚动位置或焦点。 */
+async function copyValue(button,text,target,count){
+  let copied=false;
+  try { await navigator.clipboard.writeText(text); copied=true; }
+  catch(e){
+    const field=element('textarea');
+    field.value=text;
+    field.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    const active=document.activeElement;
+    document.body.append(field);
+    field.select();
+    try { copied=document.execCommand('copy'); }catch(e){}
+    field.remove(); active?.focus({preventScroll:true});
+  }
+  if(!button.isConnected) return;
+  const parent=button.closest('.reply');
+  parent.querySelector('.copy-error')?.remove();
+  if(!copied){
+    const hint=element('div','copy-error','浏览器未允许复制，请按 Ctrl / ⌘ + C 手动复制：');
+    const field=element('textarea'); field.readOnly=true; field.value=text;
+    hint.append(field); (button.closest('.key-line')||button).after(hint); field.select(); return;
+  }
+  const label=button.dataset.label;
+  button.classList.add('copied');
+  if(label) button.replaceChildren(icon('check',13),'已复制');
+  clearTimeout(button.restore);
+  button.restore=setTimeout(()=>{
+    button.classList.remove('copied');
+    if(label) button.replaceChildren(icon('copy',14),label);
+  },1600);
+  if(!target){toast('已复制本轮回答');return;}
+  const field=['f1','f2'].map($).find(el=>el.value===target);
+  const box=field?.closest('.sr-field');
+  if(box){box.classList.add('glow');clearTimeout(box.timer);box.timer=setTimeout(()=>box.classList.remove('glow'),3000);}
+  const fieldName={title:'按标题',product:'按产品词',detail:'按详情'}[target];
+  toast('已复制 '+count+' 个词，'+(field?'请粘贴到左侧「':'请在左侧切换到「')+fieldName+'」'+(field?'':'后粘贴'));
+}
+function copyButton(label,description,text,target,count){
+  const button=element('button',target?'copy':'action');
+  button.dataset.label=label;
+  button.title=description;
+  button.setAttribute('aria-label',description);
+  button.append(icon('copy',14),label);
+  button.onclick=()=>copyValue(button,text,target,count);
+  return button;
+}
+function keywordLine(parent,label,list,target){
+  const row=element('div','key-line');
+  row.append(element('b','',label+'：'));
+  list.forEach((word,index)=>{
+    const chip=element('button','word',word);
+    chip.title='复制「'+word+'」';
+    chip.onclick=()=>copyValue(chip,word,target,1);
+    if(index) row.append('，');
+    row.append(chip);
+  });
+  row.append(copyButton('复制','复制'+label,list.join('，'),target,list.length));
+  parent.append(row);
+}
+function renderReply(parent,blocks){
+  parent.replaceChildren();
+  const plain=[];
+  for(const {type,value:v} of blocks){
+    if(type==='next'){
+      const next=element('div','next');
+      v.forEach(text=>next.append(promptButton(text)));
+      parent.append(next);
+    }else if(type==='words'){
+      keywordLine(parent,v.label,v.list,v.target);
+      plain.push(v.label+'：'+v.list.join('，'));
+    }else if(type==='more'){
+      const fold=element('details');
+      fold.append(element('summary','','备选方案及更多关键词'));
+      const [name,title,product]=v.alt;
+      fold.append(element('p','plan','备选方案 · '+name));
+      keywordLine(fold,'标题词',splitWords(title),'title');
+      keywordLine(fold,'产品词',splitWords(product),'product');
+      keywordLine(fold,'精准产品词',splitWords(v.exact),'product');
+      keywordLine(fold,'扩展产品词',splitWords(v.extra),'product');
+      keywordLine(fold,'建议尝试词',splitWords(v.trial),'detail');
+      fold.append(element('p','hint','建议尝试词来自相关业务场景，优先放在标题或详情中检索。'));
+      parent.append(fold);
+      plain.push('备选方案 · '+name,'标题词：'+title,'产品词：'+product,'精准产品词：'+v.exact,'扩展产品词：'+v.extra,'建议尝试词：'+v.trial);
+    }else{
+      parent.append(element(type==='heading'?'h3':'p',type,v));
+      plain.push(v);
+    }
+  }
+  parent.append(copyButton('复制回答','复制本轮回答',plain.join('\n')));
+}
+function updateProfile(){
+  const value=context.products || context.topic?.name || '';
+  $('profileLabel').textContent=context.products?'您的主营产品：':'当前关注：';
+  $('profile').hidden=!value;
+  $('business').textContent=value;
+  $('business').title=value;
+  $('editBusiness').title=context.products?'修改主营产品':'补充主营产品';
+}
+$('editBusiness').onclick=()=>{
+  const prefix=(draft.value.trim()?draft.value.trim()+'\n':'')+'主营产品：';
+  writeDraft(prefix+(context.products||''));
+  draft.setSelectionRange(prefix.length,draft.value.length);
+};
+function sendMessage(raw){
+  const text=raw.trim();
+  if(!text || pending) return;
+  $('intro').hidden=true;
+  $('newChat').hidden=false;
+  draft.placeholder='补充行业、项目阶段或继续提问…';
+  const turn=element('article','turn');
+  const reply=element('div','reply');
+  const loading=element('div','thinking','正在整理搜索建议…');
+  reply.append(loading);
+  turn.append(element('div','question',text),reply);
+  logBox.append(turn);
+  const request={text,reply,turn};
+  pending=request;
+  writeDraft('');
+  logBox.scrollTop=logBox.scrollHeight;
+  request.timer=setTimeout(()=>{
+    if(pending!==request) return;
+    const following=logBox.scrollHeight-logBox.scrollTop-logBox.clientHeight<30;
+    try {
+      const next=parseInput(text,context);
+      renderReply(reply,buildReply(text,next));
+      context=next;
+      updateProfile();
+    } catch(error) {
+      console.error(error);
+      const retry=element('button','action','重新发送');
+      retry.onclick=()=>{if(!pending && !draft.value.trim()) sendMessage(text);};
+      reply.replaceChildren(element('span','hint','这次没能整理出建议。'),retry);
+    } finally {
+      pending=null;
+      updateComposer();
+    }
+    if(following) logBox.scrollTop+=turn.getBoundingClientRect().top-logBox.getBoundingClientRect().top-8;
+  },880);
+}
+function stopReply(){
+  if(!pending) return;
+  const {timer,reply,text}=pending;
+  clearTimeout(timer); pending=null;
+  const retry=element('button','action','重新回答');
+  retry.onclick=()=>{if(!pending && !draft.value.trim()) sendMessage(text);};
+  reply.replaceChildren(element('span','hint','已停止回答。'),retry);
+  updateComposer();
+}
+$('send').onclick=()=>pending?stopReply():sendMessage(draft.value);
+draft.addEventListener('input',updateComposer);
+draft.addEventListener('keydown',e=>{
+  if(e.key!=='Enter' || e.isComposing || e.keyCode===229 || e.shiftKey) return;
+  e.preventDefault();
+  if(e.ctrlKey || e.metaKey){
+    draft.setRangeText('\n',draft.selectionStart,draft.selectionEnd,'end');
+    updateComposer();
+  }else if(!e.repeat) sendMessage(draft.value);
+});
+$('newChat').onclick=()=>{
+  stopReply(); context={}; updateProfile();
+  logBox.replaceChildren($('intro'));
+  $('intro').hidden=false;
+  $('newChat').hidden=true;
+  draft.placeholder='输入公司名称、产品业务，或想找的项目…';
+  writeDraft(''); logBox.scrollTop=0;
+};
+
+/* ================= 说明浮层 ================= */
+$('specBtn').addEventListener('click', function(){ $('specMask').classList.add('on'); });
+$('specX').addEventListener('click', function(){ $('specMask').classList.remove('on'); });
+$('specMask').addEventListener('click', function(e){ if (e.target === this) this.classList.remove('on'); });
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') {
+    if ($('specMask').classList.contains('on')) { $('specMask').classList.remove('on'); return; }
+    if (document.body.classList.contains('drawer-open')) setDrawer(false);
+  }
+});
+
+/* ================= 水印 ================= */
+(function(){
+  var wm = $('wm'), txt = '中项网 · 原型演示';
+  var n = 0;
+  for (var r = 0; r < 8; r++) {
+    for (var c = 0; c < 7; c++) {
+      var s = document.createElement('span');
+      s.textContent = txt;
+      s.style.left = (c * 15 + (r % 2 ? 8 : 0)) + '%';
+      s.style.top = (r * 13 + (r % 2 ? 4 : 0)) + '%';
+      wm.appendChild(s); n++;
+    }
+  }
+})();
+
+/* ================= 初始化 ================= */
+doSearch();
+updateComposer();
+if(location.hash==='#chat') setDrawer(true);
+setTimeout(()=>{
+  if(!$('newdot').hidden){
+    $('aiTip').classList.add('show1');
+    setTimeout(()=>$('aiTip').classList.remove('show1'),4500);
+  }
+},900);
+
+</script>
+</body>
+</html>
