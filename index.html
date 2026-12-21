@@ -283,6 +283,141 @@ a { text-decoration:none; color:var(--blue); }
   .kv2:nth-child(3n) { border-right:1px solid #eef2f7; }
   .kv2 { border-right:1px solid #eef2f7; }
 }
+/* 按业主岗位找项目 */
+.owner-chip { background:#eef9f2; border-color:#b7ddc5; color:#14683b; --dc:var(--c-project); }
+.owner-chat { width:100%; }
+.owner-trace { line-height:1.7; padding:10px 13px; color:#435c7a; }
+.owner-trace b,.owner-title { color:var(--navy); font-size:14px; }
+.owner-trace p { margin-top:3px; }
+.owner-switch { display:flex; gap:4px; flex-wrap:wrap; margin:7px 0 0; }
+.owner-switch button { cursor:pointer; font-size:12px; color:#35506d; background:white; border:1px solid #cbd9e9; border-radius:5px; padding:4px 10px; }
+.owner-switch [aria-pressed="true"] { color:#fff; border-color:var(--blue); background:var(--blue); }
+.owner-info { color:#526781; font-size:12px; line-height:1.65; }
+.owner-item { border-top:1px solid var(--line); padding:11px 0; font-size:12.5px; line-height:1.8; }
+.owner-item:last-child { padding-bottom:0; }
+.owner-item .owner-title { font-size:13.5px; font-weight:600; }
+.owner-role { display:inline-flex; align-items:center; color:#14683b; background:#eaf7ef; border-radius:4px; padding:1px 6px; font-size:12px; margin:4px 5px 0 0; }
+.owner-item summary { color:var(--blue); font-size:12px; margin-top:3px; cursor:pointer; }
+.owner-item details .owner-info { border-left:2px solid #dbe6f5; margin-top:4px; padding-left:9px; }
+.owner-results .res-h { margin-bottom:4px; }
+.owner-results>.owner-info { margin-bottom:8px; }
+.msg-list { overflow-anchor:none; }
+.chat-frame,.input-row input { min-width:0; }
+@media (max-width:760px) {
+  .topbar { padding:0 8px; justify-content:center; }
+  .tb-title,.tb-right { display:none; }
+  .tb-tabs { gap:4px; margin:0; }
+  .tb-tabs button { padding:6px; font-size:12px; white-space:nowrap; }
+  .wrap { padding:10px 8px 30px; }
+  .msg-list { padding:10px 8px; }
+  .demo-ctl { font-size:12px; }
+  .owner-results { padding:10px; }
+}
+/* 工业建筑案例 */
+#pg-industry { --ink:#152f52; --muted:#506984; --stroke:#dfe7f1; color:var(--ink); }
+.ind-hero { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(102deg,#143262,#204f8c); color:#fff; border-radius:12px; margin-bottom:18px; padding:21px 26px; }
+.ind-hero h1 { font-size:23px; font-weight:650; line-height:1.4; letter-spacing:.6px; margin-bottom:5px; }
+.ind-hero p { font-size:13px; color:#dfebff; line-height:1.7; }
+.ind-hero svg { position:absolute; z-index:-1; height:100%; right:0; top:0; color:#acd7ff; opacity:.72; }
+.ind-hero small { display:inline-block; font-size:11px; font-weight:400; background:#ffffff17; color:#e1ecff; border:1px solid #ffffff44; border-radius:5px; padding:3px 8px; letter-spacing:0; margin-left:10px; vertical-align:middle; }
+.ind-body { display:grid; grid-template-columns:260px minmax(0,1fr); align-items:start; gap:18px; }
+.ind-panel { border-radius:12px; background:#fff; box-shadow:0 2px 12px rgba(26,53,97,.055); border:1px solid #e1e8f2; }
+.ind-aside { padding:8px; }
+.ind-aside h2 { font-size:13px; color:var(--muted); font-weight:600; padding:8px 8px 12px; }
+.ind-aside h2 span { float:right; font-size:12px; font-weight:400; }
+.ind-menu { display:grid; gap:4px; }
+.ind-menu a { border-radius:8px; padding:13px 9px; display:flex; gap:10px; align-items:center; border:1px solid transparent; color:#263e60; position:relative; }
+.ind-menu a:hover { background:#f2f6fd; }
+.ind-menu a[aria-current] { background:#edf4ff; border-color:#bdd4f9; color:#194fab; }
+.ind-menu a::after { content:''; width:6px; height:6px; border:solid currentColor; border-width:1.5px 1.5px 0 0; transform:rotate(45deg); margin-left:auto; margin-right:4px; opacity:.55; }
+.ind-menu svg { flex-shrink:0; width:34px; height:34px; padding:6px; border-radius:9px; color:#556f92; background:#f2f5fa; }
+.ind-menu a[aria-current] svg { background:var(--blue); color:#fff; }
+.ind-menu strong { display:block; font-size:14px; font-weight:600; line-height:1.5; }
+.ind-menu small { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+.ind-work { display:grid; gap:14px; min-width:0; }
+.ind-question { padding:17px 21px; }
+.ind-caption { display:flex; align-items:center; gap:9px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+.ind-caption b { font-size:13px; color:var(--ink); }
+.ind-question blockquote { font-size:16px; line-height:1.7; margin-top:11px; font-weight:500; color:#132e56; }
+.ind-launch { margin-left:auto; color:#225abc; font:inherit; font-weight:600; background:transparent; border:0; cursor:pointer; padding:4px; }
+.ind-launch:hover { text-decoration:underline; }
+.ind-output { --ink:#152f52; --muted:#506984; --stroke:#dfe7f1; color:var(--ink); }
+.ind-analysis { padding:18px 21px 15px; border-bottom:1px solid var(--stroke); }
+.ind-h { display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:15px; font-weight:650; line-height:1.5; }
+.ind-step { display:inline-grid; place-items:center; font-size:12px; border-radius:50%; width:20px; height:20px; color:#fff; background:var(--blue); }
+.ind-object { font-size:12px; font-weight:600; color:#125a42; background:#e2f6ed; padding:2px 9px; border-radius:5px; }
+.ind-slots { display:flex; gap:6px; flex-wrap:wrap; margin:11px 0; }
+.ind-slots span { font-size:12px; padding:4px 9px; line-height:1.5; color:#254a80; border:1px solid #dce7f7; background:#f3f7ff; border-radius:5px; }
+.ind-path, .ind-rule { line-height:1.65; font-size:12.5px; color:var(--muted); }
+.ind-path em { font-style:normal; font-size:15px; color:#6487bb; margin:0 7px; }
+.ind-path b { margin-right:9px; color:var(--ink); }
+.ind-rule { margin-top:4px; }
+.ind-list { padding:17px 21px 14px; }
+.ind-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.ind-tools .ind-h small { color:var(--muted); font-weight:400; font-size:12.5px; }
+.ind-switch { display:flex; gap:2px; background:#edf2f9; padding:3px; border-radius:7px; max-width:100%; }
+.ind-switch button { color:#425b78; border:1px solid transparent; background:transparent; padding:5px 9px; border-radius:5px; font:inherit; font-size:12px; cursor:pointer; line-height:1.45; }
+.ind-switch button[aria-pressed=true] { background:#fff; color:#1f55b2; box-shadow:0 1px 4px #2445721c; border-color:#dce5f4; font-weight:600; }
+.ind-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:13px 0 10px; }
+.ind-match { border:1px solid var(--stroke); border-radius:9px; padding:14px; display:flex; flex-direction:column; align-items:flex-start; line-height:1.65; font-size:13px; }
+.ind-match:only-child { grid-column:1 / -1; }
+.ind-match h3 { font-weight:650; font-size:15px; line-height:1.55; color:var(--ink); margin:0 0 4px; }
+.ind-meta { font-size:12px; color:var(--muted); }
+.ind-hit { color:#08734d; font-size:12px; background:#eaf8f1; border-radius:4px; font-weight:550; padding:2px 7px; margin:9px 0 6px; }
+.ind-hit.pending { color:#875206; background:#fff4dd; }
+.ind-evidence { font-size:12.5px; margin:5px 0 11px; color:var(--muted); }
+.ind-next { margin-top:auto; width:100%; background:#f3f7fd; color:#395a84; font-size:12.5px; border-radius:5px; padding:7px 9px; }
+.ind-next b { color:#2158a5; margin-right:6px; }
+.ind-skip { font-size:12.5px; color:var(--muted); }
+.ind-skip summary { cursor:pointer; line-height:1.65; padding:5px 0; color:#365b87; }
+.ind-skip ul { list-style:none; }
+.ind-skip li { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px dashed var(--stroke); line-height:1.65; }
+.ind-skip li b { color:#314962; font-weight:500; }
+.ind-skip li span { text-align:right; }
+.ind-chat .ind-analysis, .ind-chat .ind-list { padding:12px; }
+.ind-chat .ind-cards { grid-template-columns:1fr; }
+.ind-chat .ind-tools { gap:6px; }
+.ind-chat .ind-match { padding:10px; }
+.ind-chat .ind-match h3 { font-size:14px; }
+.ind-shortcuts { display:flex; flex-wrap:wrap; gap:6px; padding:12px 14px 0; align-items:center; font-size:12px; color:#415d80; }
+.ind-shortcuts button { background:white; color:#245397; font-size:12px; border:1px solid #d6e2f2; border-radius:5px; cursor:pointer; padding:5px 9px; }
+.ind-shortcuts button:hover { border-color:#2563c9; }
+@media (max-width:1100px) { .tb-right { display:none; } .ind-body { gap:12px; grid-template-columns:235px minmax(0,1fr); } .ind-hero svg { right:-55px; } }
+@media (max-width:950px) {
+  .topbar .tb-title { display:none; }
+  .topbar { justify-content:center; }
+  .tb-tabs { margin:0; }
+  .ind-body { grid-template-columns:1fr; }
+  .ind-menu { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ind-menu a { padding:9px 7px; }
+  .ind-aside h2,.ind-menu a::after { display:none; }
+  .ind-hero svg { opacity:.28; }
+}
+@media (max-width:700px) {
+  .ind-hero { padding:16px; margin-bottom:10px; }
+  .ind-hero h1 { font-size:19px; }
+  .ind-hero p { font-size:12px; }
+  .ind-hero svg { opacity:.16; }
+  .ind-menu { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ind-menu svg { width:25px; height:25px; padding:4px; }
+  .ind-menu a { gap:5px; padding:6px 4px; }
+  .ind-menu strong { font-size:12.5px; }
+  .ind-menu small { font-size:11px; margin-top:1px; }
+  .ind-body,.ind-work { gap:10px; }
+  .ind-analysis,.ind-list,.ind-question { padding:13px; }
+  .ind-question blockquote { font-size:14px; margin-top:7px; }
+  .ind-cards { grid-template-columns:1fr; }
+  .ind-switch button { padding:5px 7px; }
+  .ind-aside { padding:5px; }
+  .tb-tabs { gap:3px; width:100%; justify-content:space-between; }
+  .tb-tabs button { padding:7px 3px; font-size:clamp(10px,2.95vw,12px); flex:1; }
+  .ind-skip li { display:block; }
+  .ind-skip li span { display:block; text-align:left; }
+}
+@media (max-width:365px) { .ind-menu svg { display:none; } .topbar { padding:0 3px; } }
+
+.ind-chat .ind-list { background:#fff; border:1px solid #e8edf4; border-top:3px solid var(--sc,#2563c9); border-radius:8px; }
+
 </style>
 </head>
 <body>
@@ -291,15 +426,40 @@ a { text-decoration:none; color:var(--blue); }
 <div class="topbar">
   <span class="tb-title">「智能体意图路由」原型</span>
   <div class="tb-tabs">
-    <button class="on" data-page="pg-plan">问题与方案</button>
+    <button class="on" data-page="pg-industry">工业建筑案例</button>
+    <button data-page="pg-plan">问题与方案</button>
     <button data-page="pg-demo">互动演示</button>
     <button data-page="pg-rules">路由规则</button>
     <button data-page="pg-edge">边界与多轮</button>
   </div>
-  <div class="tb-right">中项网CRM · AI助手 &nbsp;|&nbsp; V0.1 · 2026-12-17</div>
+  <div class="tb-right">中项网CRM · AI助手 &nbsp;|&nbsp; V0.3 · 2026-12-21</div>
 </div>
 
 <div class="wrap">
+
+<div class="page on" id="pg-industry">
+
+  <header class="ind-hero">
+    <h1>工业建筑 · 关键场景案例<small>6 个场景 · 客户实际诉求</small></h1>
+    <p>钢结构、自控仪表、净化空调、立库、配电、地坪等工业建筑客户，问法各不相同。同一套意图路由如何先听懂「客户要什么」，再决定「查哪些数据源」——每个场景给出推荐依据与排除原因，可一键进入对话体验。</p>
+    <svg viewBox="0 0 220 100" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M0 82h220M18 82V44l26-16v54M58 82V52h32v30M104 82V32l38 12v38M154 82V46h30v36"/><circle cx="31" cy="36" r="5"/><path d="M66 52v10M72 52v10M78 52v10M112 42v10M112 60v10M162 56v8M170 56v8M178 56v8"/></svg>
+  </header>
+
+  <div class="ind-body">
+    <aside class="ind-panel ind-aside">
+      <h2>场景 <span>按客户角色</span></h2>
+      <nav class="ind-menu" id="sceneNav" aria-label="工业建筑案例"></nav>
+    </aside>
+    <div class="ind-work">
+      <section class="ind-panel ind-question">
+        <div class="ind-caption"><b id="sceneName"></b><span id="sceneClient"></span><button class="ind-launch" id="sceneLaunch" type="button">在对话中体验 →</button></div>
+        <blockquote id="sceneQuery"></blockquote>
+      </section>
+      <section class="ind-panel ind-output" id="sceneOutput" aria-live="polite"></section>
+    </div>
+  </div>
+
+</div>
 
 <!-- ═══════════════════════ P1 问题与方案 ═══════════════════════ -->
 <div class="page on" id="pg-plan">
@@ -368,6 +528,13 @@ a { text-decoration:none; color:var(--blue); }
   <div style="height:16px"></div>
 
   <div class="card">
+    <div class="sec-title">案例二 · 按业主岗位找项目</div>
+    <div class="eg-q">「寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目」</div>
+    <div class="eg-d"><b>先看客户要拿到什么：</b>客户要的是拟在建项目清单。先筛全国近半年发布的电力或化工项目，再核对每个项目业主单位的联系人名录。业主有自控或仪表负责人才推荐，两个岗位都有的优先。</div>
+    <button class="eg-btn" data-goto="pg-demo" data-q="寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目">查看意图识别和项目推荐 →</button>
+  </div>
+
+  <div class="card">
     <div class="sec-title">路由架构 <span class="note">意图识别 → 置信度分流 → 按意图查库 → 只组装对应卡片</span></div>
     <div class="arch-row">
       <div class="arch-lab">用户输入</div>
@@ -398,7 +565,7 @@ a { text-decoration:none; color:var(--blue); }
       <div class="arch-box">
         <div class="route-grid">
           <div class="route-cell" style="--rc:var(--c-contact)"><div class="rc-i">找联系人</div><div class="rc-db">→ <b>企业联系人名录</b></div><div class="rc-form">联系人卡片 · 可换一换</div></div>
-          <div class="route-cell" style="--rc:var(--c-project)"><div class="rc-i">找项目</div><div class="rc-db">→ <b>精选项目库</b>（降级全量项目库）</div><div class="rc-form">项目表格 + 条件回显</div></div>
+          <div class="route-cell" style="--rc:var(--c-project)"><div class="rc-i">找项目</div><div class="rc-db">→ <b>精选项目库</b>（降级全量项目库）</div><div class="rc-form">项目清单 · 有业主岗位要求时联查名录</div></div>
           <div class="route-cell" style="--rc:var(--c-bid)"><div class="rc-i">查招投标</div><div class="rc-db">→ <b>招标公告库</b></div><div class="rc-form">公告/结果标签列表</div></div>
           <div class="route-cell" style="--rc:var(--c-company)"><div class="rc-i">查企业</div><div class="rc-db">→ <b>企业工商档案</b></div><div class="rc-form">企业档案 KV 卡</div></div>
           <div class="route-cell" style="--rc:var(--c-analysis)"><div class="rc-i">市场分析</div><div class="rc-db">→ <b>多库聚合 + LLM</b></div><div class="rc-form">分析报告 · 数字带来源可下钻</div></div>
@@ -451,6 +618,7 @@ a { text-decoration:none; color:var(--blue); }
       <div class="chat-side">
         <div class="cs-h">历史会话 <span class="clear" id="btnReset">清空</span></div>
         <div class="cs-grp">30天内</div>
+        <div class="cs-item" data-q="寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目">电力、化工项目 · 业主有自控或仪表负责人</div>
         <div class="cs-item on" data-q="中国大唐集团有限公司，高管 法人">中国大唐集团有限公司，高管 法人</div>
         <div class="cs-item" data-q="帮我筛选湖南在建的电力项目">帮我筛选，在湖南在建的电力项目</div>
         <div class="cs-item" data-q="湖南电力市场分析">湖南电力市场分析</div>
@@ -467,7 +635,9 @@ a { text-decoration:none; color:var(--blue); }
           <button class="ch-new" id="btnNew">+ 发起新会话</button>
         </div>
         <div class="msg-list" id="msgList"></div>
+        <div class="ind-shortcuts" id="sceneShortcuts"></div>
         <div class="chip-row" id="chipRow">
+          <button class="chip-demo owner-chip" data-q="寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目"><span class="dot"></span>按业主岗位找项目</button>
           <span class="chip-demo" data-q="中国大唐集团有限公司，高管 法人" style="--dc:#2563c9"><span class="dot"></span>找联系人</span>
           <span class="chip-demo" data-q="帮我筛选湖南在建的电力项目" style="--dc:#1c8f4e"><span class="dot"></span>找项目</span>
           <span class="chip-demo" data-q="中国大唐集团最近的招标公告" style="--dc:#d97b00"><span class="dot"></span>查招投标</span>
@@ -526,6 +696,14 @@ a { text-decoration:none; color:var(--blue); }
         <td>精选项目库 → 无结果降级全量项目库</td>
         <td>项目表格 + 筛选条件回显</td>
         <td>「找该项目业主联系人 / 看关联招投标」</td>
+      </tr>
+      <tr>
+        <td><span class="it-chip" style="background:#1c8f4e">找项目</span><br>业主岗位筛选</td>
+        <td>「寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目」</td>
+        <td>行业取并集，拟在建涵盖拟建和在建。时间按项目发布日期计算。业主岗位是必选条件，不拆成找人任务。</td>
+        <td>拟在建项目库 → 按业主单位 ID 核对企业联系人名录</td>
+        <td>每个项目一张卡片，显示业主与匹配岗位。排除仅设计方或施工方命中的项目。</td>
+        <td>岗位可选「任一」或「两类都有」。两类齐全优先，同档按发布时间倒序。</td>
       </tr>
       <tr>
         <td><span class="it-chip" style="background:#d97b00">查招投标</span></td>
@@ -639,6 +817,12 @@ a { text-decoration:none; color:var(--blue); }
       <div class="eg-d"><b>不强行查库、不编造。</b>出能力引导卡：我目前支持 找项目 / 查招投标 / 找联系人 / 查企业 / 市场分析，附示例问法可点，一步拉回业务场景。</div>
       <button class="eg-btn" data-goto="pg-demo" data-q="今天天气怎么样">在演示中体验 →</button>
     </div>
+    <div class="edge">
+      <div class="eg-t">⑦ 一个意图，两个库：按业主岗位找项目</div>
+      <div class="eg-q">「寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目」</div>
+      <div class="eg-d">客户要一份项目清单。按项目的<b>业主单位</b>核对负责人，不能把施工方、设计院或同集团其他公司的联系人算进去。没有符合条件的项目时，说明原因，不自动放宽要求。</div>
+      <button class="eg-btn" data-goto="pg-demo" data-q="寻找全国电力，化工项目，业主有自控，仪表负责人，近半年发布的拟在建项目">在演示中体验 →</button>
+    </div>
   </div>
 
   <div style="height:16px"></div>
@@ -655,7 +839,7 @@ a { text-decoration:none; color:var(--blue); }
 </div>
 
 <div class="footer-note">
-  「智能体意图路由」原型 · 中项网CRM AI助手 · 2026-12-17<br>
+  「智能体意图路由」原型 · 中项网CRM AI助手 · 2026-12-21<br>
   本原型仅演示交互与信息架构，数据均为脱敏示例；真实意图识别实现方案见「路由规则」页。
 </div>
 
@@ -668,7 +852,7 @@ function switchTab(id){
   tabs.forEach(b=>b.classList.toggle('on', b.dataset.page===id));
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on', p.id===id));
 }
-tabs.forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.page)));
+tabs.forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 
 /* ================= 示例数据（脱敏） ================= */
 const CONTACTS = {
@@ -738,6 +922,66 @@ const PROFILE_WIDE = [
   ['对外投资','5家公司（大唐(老挝)北本水电有限公司等）'],
 ];
 
+/* 按业主岗位找项目：虚构样本，日期相对于演示当天。仅业主 ID 能关联岗位。 */
+const OWNER_PROJECTS = [
+  {name:'滨海热电联产二期扩建项目', region:'江苏',city:'盐城', industry:'电力',stage:'在建',phase:'土建施工',days:7, owner:'A',unit:'海岚热电有限公司'},
+  {name:'年产 20 万吨电子级溶剂项目', region:'山东',city:'淄博', industry:'化工',stage:'拟建',phase:'初步设计',days:21,owner:'B',unit:'齐澜新材料有限公司'},
+  {name:'年产 12 万吨特种树脂项目', region:'浙江',city:'宁波', industry:'化工',stage:'在建',phase:'设备采购',days:4, owner:'C',unit:'甬川精细化工有限公司'},
+  {name:'燃气蒸汽联合循环发电项目', region:'湖北',city:'荆州', industry:'电力',stage:'拟建',phase:'可研批复',days:55,owner:'D',unit:'荆源清洁能源有限公司'},
+  {name:'园区供热机组扩建项目', region:'江苏',city:'苏州', industry:'电力',stage:'拟建',phase:'初步设计',days:12,owner:'E',unit:'苏南示例热电公司'},
+  {name:'合成氨装置改造项目', region:'河南',city:'安阳', industry:'化工',stage:'在建',phase:'施工准备',days:17,owner:'F',unit:'豫北示例化工公司',contractor:'X'},
+  {name:'热电机组改造项目',region:'江苏',city:'盐城',industry:'电力',stage:'在建',phase:'设备安装',days:210,owner:'A',unit:'海岚热电有限公司'},
+  {name:'有机溶剂装置一期项目',region:'山东',city:'淄博',industry:'化工',stage:'竣工',phase:'已投产',days:15,owner:'B',unit:'齐澜新材料有限公司'},
+  {name:'园区污水治理项目',region:'浙江',city:'宁波',industry:'环保',stage:'拟建',phase:'初步设计',days:9,owner:'C',unit:'甬川精细化工有限公司'},
+];
+const OWNER_STAFF = [
+  {unit:'A',name:'陈工',dept:'生产技术部',role:'自控负责人'},
+  {unit:'A',name:'许工',dept:'热控车间',role:'仪表负责人'},
+  {unit:'B',name:'赵工',dept:'工程部',role:'自控负责人'},
+  {unit:'B',name:'田工',dept:'设备部',role:'仪表负责人'},
+  {unit:'C',name:'李工',dept:'仪表车间',role:'仪表负责人'},
+  {unit:'D',name:'周工',dept:'热控部',role:'自控负责人'},
+  {unit:'E',name:'朱工',dept:'仪表车间',role:'仪表工程师'},
+  {unit:'F',name:'宋工',dept:'采购部',role:'采购负责人'},
+  {unit:'X',name:'吴工',dept:'设备部',role:'仪表负责人'},
+];
+function publicationWindow(today){
+  const from = new Date(today.getFullYear(),today.getMonth()-6,1);
+  const lastDay = new Date(from.getFullYear(),from.getMonth()+1,0).getDate();
+  from.setDate(Math.min(today.getDate(),lastDay));
+  return {from:dateKey(from), to:dateKey(today)};
+}
+function dateKey(date){
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
+}
+function ownerProjectQuery(t,slots,company){
+  const roles = ['自控','仪表'].filter(k=>t.includes(k)).map(k=>k+'负责人');
+  const ownerClause = /(?:业主|建设单位|甲方)[^。；]{0,12}(?:有|具备|包含|配备|设有|能找到|可联系)/.test(t);
+  if(!roles.length || !ownerClause || !/负责人/.test(t) || !/项目|拟在建/.test(t)) return null;
+  if(/另外|另查|再查|同时列出|电话|联系方式|分别列出/.test(t)) return null;
+  const today = new Date();
+  const range = /(?:近|过去|最近)\s*(?:半年|[6六]个?月)/.test(t) ? publicationWindow(today) : null;
+  const industries = INDUSTRIES.filter(i=>t.includes(i));
+  const both = roles.length>1 && /同时|两类都|两个都|两种都|都要|均有|都有|缺一不可/.test(t);
+  const region = slots.region || '全国';
+  const stage = slots.stage || '拟在建';
+  return {roles,range,both,region,stage,industries,today};
+}
+function lookupOwnerProjects({owner,company}){
+  const {region,stage,industries,range,roles,today} = owner;
+  const rows = OWNER_PROJECTS.map(p=>({...p,published:dateKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-p.days))})).filter(p=>
+    (region==='全国' || p.region===region) && (!company || p.unit.includes(company)) &&
+    (!industries.length || industries.includes(p.industry)) &&
+    (stage==='拟在建' ? ['拟建','在建'].includes(p.stage) : stage===p.stage) &&
+    (!range || (p.published>=range.from && p.published<=range.to))
+  );
+  const candidates = rows.map(p=>{
+    const staff = OWNER_STAFF.filter(c=>c.unit===p.owner && roles.includes(c.role));
+    return {...p,staff,coverage:new Set(staff.map(c=>c.role)).size};
+  }).sort((a,b)=>b.coverage-a.coverage || b.published.localeCompare(a.published));
+  return candidates;
+}
+
 /* ================= 意图路由（词表模拟） ================= */
 const KW = {
   contact:  ['高管','法人','联系人','联系方式','电话','负责人','谁负责','找谁'],
@@ -782,10 +1026,18 @@ function analyze(text){
   const slots = {
     region:    REGIONS.find(r=>t.includes(r)) || '',
     industry:  INDUSTRIES.find(i=>t.includes(i)) || '',
-    stage:     (t.includes('在建')?'在建':(t.includes('拟建')?'拟建':(t.includes('竣工')?'竣工':''))),
+    stage:     /拟[、，,和或及]*在建|拟建[、，,和或及]+在建/.test(t)?'拟在建':(t.includes('在建')?'在建':(t.includes('拟建')?'拟建':(t.includes('竣工')?'竣工':''))),
     position:  (t.includes('高管')?'高管':'') || (t.includes('法人')?'法人':''),
     inherited: !!inherited,
   };
+  // 先判断岗位是否修饰项目，避免把一个带条件的需求拆成两份结果。
+  if(substantive.includes('project') && substantive.includes('contact') && substantive.length===2){
+    const owner = ownerProjectQuery(t,slots,company);
+    if(owner){
+      Object.assign(slots,{region:owner.region,stage:owner.stage,industry:owner.industries.join(' / '),position:owner.roles.join(' / ')});
+      return {type:'project',company,slots,owner,conf:0.96};
+    }
+  }
   if(substantive.length >= 2) return {type:'multi', intents:substantive, company, slots, conf:0.88};
   if(substantive.length === 1){
     const k = substantive[0];
@@ -800,7 +1052,52 @@ function analyze(text){
 }
 
 /* ================= 渲染：思考过程 ================= */
+function sceneTrace(r){
+  const sc = r.scene;
+  return `<details class="trace" open><summary>⚡ 已思考 · 意图路由过程</summary><div class="trace-body">
+    <div class="tr-line">① 意图识别：<b>${sc.label}</b><span class="conf-pill">置信度 96%</span> · 客户角色：${esc(sc.client)}</div>
+    <div class="tr-line">② 实体抽取：${sceneSlots(sc,r.strict).map(v=>esc(v)).join(' · ')}</div>
+    <div class="tr-line">③ 路由分发：${sc.sources.map(x=>`→ <b>${esc(x)}</b>`).join(' ')} <span class="skip">（只查相关数据源，其余库未查询）</span></div>
+    <div class="tr-line">④ 查询完成：候选与排除原因见下方卡片，排除原因可展开核对</div>
+  </div></details>`;
+}
+function ownerTrace(r){
+  const {region,industries,stage,range,roles,both} = r.owner;
+  return `<div class="trace owner-trace">
+    <b>① 意图识别 · 找${stage}项目</b>
+    <p>${region} · ${industries.join('或')||'不限行业'}${r.company?' · '+esc(r.company):''}${range?` · 近半年发布（${range.from} 至 ${range.to}）`:''}</p>
+    <p>仅推荐业主单位有${roles.join(both?'和':'或')}的项目。</p>
+    ${roles.length===2?`<div class="owner-switch" role="group" aria-label="业主岗位要求">
+      <button data-both="0" aria-pressed="${!both}">任一岗位即可</button>
+      <button data-both="1" aria-pressed="${both}">两类岗位都要</button>
+    </div>`:''}
+  </div>`;
+}
+function ownerMatches(owner){
+  return owner.candidates.filter(p=>p.coverage>=(owner.both?owner.roles.length:1));
+}
+function ownerResults(owner){
+  const list = ownerMatches(owner);
+  const all = list.filter(p=>p.coverage===owner.roles.length).length;
+  const multi = owner.roles.length>1;
+  return `<div class="res-sec sec-project owner-results" aria-live="polite">
+    <div class="res-h">② 项目推荐 · ${list.length} 个项目 <span class="res-cnt">模拟数据</span></div>
+    <div class="owner-info">${list.length ? `${multi&&!owner.both?`${all} 个项目的业主两类岗位都有，优先展示。`:''}同等条件下按最新发布排序。<br>岗位来自业主单位名录，是否直接负责本项目尚待确认。` : '当前样本中没有符合全部条件的项目。保留原筛选条件，未补入其他项目。'}</div>
+    ${list.map((p,i)=>`<article class="owner-item">
+      <div class="owner-title">${i+1}. ${esc(p.name)}</div>
+      <div class="owner-info">${p.region} · ${p.city} ｜ ${p.industry} ｜ ${p.stage} · ${p.phase} ｜ ${p.published} 发布</div>
+      <div>业主单位：${esc(p.unit)}</div>
+      <div>${owner.roles.filter(role=>p.staff.some(c=>c.role===role)).map(role=>`<span class="owner-role">✓ ${role}</span>`).join('')}</div>
+      <details><summary>查看业主岗位明细（${p.staff.length} 人）</summary>
+        ${p.staff.map(c=>`<div class="owner-info">${c.dept} · ${c.role} · ${c.name}</div>`).join('')}
+      </details>
+    </article>`).join('')}
+  </div>`;
+}
 function traceHtml(r){
+  if(r.type==='scene') return sceneTrace(r);
+  if(r.owner && mode==='new') return ownerTrace(r);
+  if(r.owner) return `<div class="trace owner-trace"><b>旧版 · 未关联业主岗位</b><p>项目和联系人分开检索。仅看项目列表，无法判断自控或仪表负责人是否属于项目业主。</p></div>`;
   if(mode==='old' && ['contact','project','bid','company','multi'].includes(r.type)){
     return `<details class="trace" open><summary>⏳ 思考过程（旧版 · 未启用意图路由）</summary><div class="trace-body">
       <div class="tr-line"><span class="bad">✕ 未做意图判断</span> —— 不识别用户「要什么」，按固定流程执行</div>
@@ -1002,6 +1299,7 @@ function fallbackSection(){
 /* ================= 渲染：路由监控 ================= */
 function updateMonitor(r){
   const body = document.getElementById('monBody');
+  if(r.type==='scene'){ body.innerHTML = sceneMonitor(r); return; }
   const M = INTENT_META;
   const intentChips = r.type==='multi'
     ? r.intents.map(i=>`<span class="int-chip" style="--ic:${M[i].color};margin-right:5px">${M[i].label}</span>`).join('')
@@ -1013,22 +1311,32 @@ function updateMonitor(r){
   if(r.slots.region) slotArr.push('地区='+r.slots.region);
   if(r.slots.industry) slotArr.push('行业='+r.slots.industry);
   if(r.slots.stage) slotArr.push('阶段='+r.slots.stage);
-  if(r.slots.position) slotArr.push('职位='+r.slots.position);
+  if(r.owner){
+    if(r.owner.range) slotArr.push('发布日期='+r.owner.range.from+' 至 '+r.owner.range.to);
+    slotArr.push('单位关系=业主','必选='+r.owner.roles.join(r.owner.both?' 且 ':' 或 '));
+  } else if(r.slots.position) slotArr.push('职位='+r.slots.position);
   let hits;
   if(mode==='old' && ['contact','project','bid','company','multi'].includes(r.type)){
     hits = ['contact','project','bid','company'];
-  } else if(r.type==='multi'){ hits = r.intents; }
+  } else if(r.owner){ hits = r.owner.candidates.length ? ['project','contact'] : ['project']; }
+  else if(r.type==='multi'){ hits = r.intents; }
   else if(r.type==='analysis'){ hits = ['analysis']; }
   else if(r.type==='chat'){ hits=['chat']; }
   else if(r.type==='clarify'||r.type==='fallback'){ hits=[]; }
   else { hits=[r.type]; }
-  const dbList = DB_ROWS.map(k=>{
+  const dbOrder = r.owner ? ['project','contact','bid','company','analysis','chat'] : DB_ROWS;
+  const dbList = dbOrder.map(k=>{
     const hit = hits.includes(k);
     return `<div class="db-row ${hit?'hit':''}"><span class="db-dot" style="${hit?'background:'+M[k].color:''}"></span>
-      <span class="db-name">${M[k].db}</span><span class="db-st">${hit?'✓ 本轮查询':'未查询'}</span></div>`;
+      <span class="db-name">${r.owner&&k==='project'?'拟在建项目库':M[k].db}</span><span class="db-st">${!hit?'未查询':r.owner&&mode==='new'?(k==='project'?'① 初筛项目':'② 核对业主岗位'):'✓ 本轮查询'}</span></div>`;
   }).join('');
   let sum;
-  if(mode==='old' && hits.length===4){
+  if(r.owner && mode==='new'){
+    const total = r.owner.candidates.length, count = ownerMatches(r.owner).length;
+    sum = `<div class="mon-sum">1 个意图 · ${hits.length} 个库 · 只返回项目卡<br>初筛 ${total} 个项目${total?` → 按业主单位 ID 核对岗位 → 排除 ${total-count} 个`:''} → 推荐 <b>${count} 个</b>。<br>仅统计业主名下的负责人，排除施工方、设计方和非负责人岗位。</div>`;
+  } else if(r.owner){
+    sum = '<div class="mon-sum oldsum">旧版全库分开查询，未验证项目与岗位的关系。</div>';
+  } else if(mode==='old' && hits.length===4){
     sum = `<div class="mon-sum oldsum">旧版行为：<b>5 库全查</b> · 组装 <b>4 类</b>卡片 · <b>22 条</b>结果，与意图直接相关仅 <b>4 条</b>（18%）</div>`;
   } else if(r.type==='clarify'){
     sum = `<div class="mon-sum">本轮 <b>0 库</b>查询 · 组装澄清卡片 → 等待用户点选</div>`;
@@ -1092,14 +1400,49 @@ async function submit(text){
   await sleep(mode==='old'?900:650);
   hideTyping();
   const r = analyze(text);
+  const sceneHit = exampleIntent(text);
+  if(sceneHit){ r.type='scene'; r.scene=sceneHit.scene; r.strict=sceneHit.strict; }
   if(r.company && !r.slots.inherited) ctx.company = r.company;
   if(r.slots.inherited) ctx.company = r.company;
+  if(r.owner) r.owner.candidates = lookupOwnerProjects(r);
   updateMonitor(r);
   ctx.lastRoute = r;
   const box = addAiShell();
+  if(r.owner) box.classList.add('owner-chat');
   box.innerHTML = traceHtml(r);
   msgList.scrollTop = msgList.scrollHeight;
   await sleep(400);
+
+  if(r.type==='scene'){
+    const wrap = document.createElement('div');
+    wrap.className = 'ind-output ind-chat';
+    wrap.style.setProperty('--sc', INTENT_META[r.scene.type].color);
+    box.appendChild(wrap);
+    mountScene(wrap, r.scene, r.strict, strict=>{ r.strict=strict; if(ctx.lastRoute===r) updateMonitor(r); }, {analysis:false});
+    msgList.scrollTop = msgList.scrollHeight;
+    busy = false; document.getElementById('btnSend').disabled = false;
+    return;
+  }
+
+  if(r.owner){
+    if(mode==='new'){
+      box.insertAdjacentHTML('beforeend',ownerResults(r.owner));
+      box.querySelector('.owner-switch')?.addEventListener('click', e=>{
+        const button = e.target.closest('[data-both]');
+        if(!button) return;
+        r.owner.both = button.dataset.both==='1';
+        box.querySelectorAll('[data-both]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        box.querySelector('.owner-results').outerHTML = ownerResults(r.owner);
+        if(ctx.lastRoute===r && mode==='new') updateMonitor(r);
+      });
+    } else {
+      box.insertAdjacentHTML('beforeend',`<div class="res-sec sec-project owner-results"><div class="res-h">旧版项目列表 · 未核对业主岗位 <span class="res-cnt">模拟数据</span></div>${r.owner.candidates.map(p=>`<div class="owner-item">${p.name} · ${p.region} · ${p.industry}</div>`).join('') || '项目样本为空'}</div>`);
+    }
+    const userMsg = box.parentElement.previousElementSibling;
+    if(userMsg) msgList.scrollTop += userMsg.getBoundingClientRect().top-msgList.getBoundingClientRect().top-8;
+    busy = false; document.getElementById('btnSend').disabled = false;
+    return;
+  }
 
   // 旧版全查行为
   if(mode==='old' && ['contact','project','bid','company','multi'].includes(r.type)){
@@ -1158,9 +1501,15 @@ async function submit(text){
 document.addEventListener('click', async e=>{
   const goto = e.target.closest('[data-goto]');
   if(goto){
-    switchTab(goto.dataset.goto);
+    navigate(goto.dataset.goto);
     const qs = [goto.dataset.q, goto.dataset.q2].filter(Boolean);
     for(const q of qs){ await submit(q); }
+    return;
+  }
+  const play = e.target.closest('[data-play]');
+  if(play){
+    const sc = SCENES.find(x=>x.id===play.dataset.play);
+    if(sc) playScene(sceneQuestion(sc,false));
     return;
   }
   const el = e.target.closest('[data-q]');
@@ -1221,6 +1570,254 @@ function welcome(){
   <div style="margin-top:8px;font-size:11px;color:#98a5bb">试试左侧历史会话 / 下方示例问法，或直接输入。可切换右侧「旧版全查」对比体验。</div></div>`;
 }
 welcome();
+
+/* ================= 工业建筑案例数据 ================= */
+/* 工业建筑案例。各案例只返回一种业务对象，筛选与排除说明共用同一组样本。 */
+const sceneDate = days => {
+  const d = new Date();
+  d.setDate(d.getDate()+days);
+  return dateKey(d);
+};
+const SCENES = [
+  {
+    id:'steel', name:'筛选钢结构厂房', client:'钢结构工程商', type:'project', label:'找项目', unit:'个项目',
+    q:'我们做钢结构，帮我找江苏、浙江还在设计的新建厂房，钢结构厂房单体面积至少 2 万㎡，已经开工的不要。',
+    slots:['江苏或浙江','新建钢结构厂房','设计阶段','单体 ≥ 2 万㎡'],
+    sources:['拟在建项目库','单体工程明细'],
+    rule:'按单栋厂房面积筛选，园区总面积不能代替单体面积。',
+    filters:['单体 ≥ 2 万㎡','提高到 3 万㎡'],
+    select:(p,strict)=>p.started?'已开工，超过设计阶段':p.area<(strict?3:2)?`最大单体仅 ${p.area} 万㎡`:'',
+    result:p=>[p.title,`${p.city} · 新建 · ${p.phase}`,`钢结构厂房 ${p.area} 万㎡`,p.owner,`单体工程表：${p.evidence}`, '跟进设计单位，核实钢结构专业分包的招采安排。'],
+    rows:[
+      {title:'海棠精密装备基地 · 1 号装配厂房',city:'江苏 · 常州',owner:'业主：海棠精密装备有限公司',phase:'施工图设计',area:3.6,evidence:'1 号厂房为单层门式钢架，建筑面积 36,000 ㎡，施工图在审。'},
+      {title:'越泽新能源零部件基地 · 联合厂房',city:'浙江 · 绍兴',owner:'业主：越泽汽车部件有限公司',phase:'初步设计',area:2.4,evidence:'联合厂房钢框架，建筑面积 24,000 ㎡，初设已完成。'},
+      {title:'临港制造产业园',area:1.2,reason:'园区合计 5.6 万㎡'},
+      {title:'扬州新材生产基地',area:4.5,started:true}
+    ]
+  },
+  {
+    id:'owner',name:'按业主岗位找项目',client:'自控仪表供应商',type:'project',label:'找项目',unit:'个项目',
+    q:document.querySelector('.owner-chip').dataset.q,
+    slots:['全国','电力或化工','拟建或在建','近半年发布'],sources:['拟在建项目库','业主单位 ID','企业联系人名录'],
+    rule:'仅核对业主单位的负责人。名录能确认岗位，不能证明此人直接负责这个项目。',
+    filters:['自控或仪表负责人','两类负责人都有'],
+    select:(p,strict)=>p.coverage<(strict?2:1)?(p.coverage?'仅有'+p.staff[0].role:p.contractor?'仪表负责人属于施工方':'业主名录中只有仪表工程师'):'',
+    result:p=>[p.name,`${p.region} · ${p.city} · ${p.industry} · ${p.stage} · ${p.published} 发布`,p.staff.map(c=>c.role).join('、'),`业主：${p.unit}`,p.staff.map(c=>`${c.dept} / ${c.role} / ${c.name}`).join('；'),`项目处于${p.phase}阶段，先核实该岗位是否参与本项目选型。`]
+  },
+  {
+    id:'clean',name:'找洁净厂房设计人',client:'净化空调厂家',type:'contact',label:'找联系人',unit:'位联系人',
+    q:'苏州澄芯半导体洁净厂房正在做设计，我想做空调选型交流。帮我找设计院负责暖通的人，不要业主和施工方。',
+    slots:['苏州澄芯半导体洁净厂房','设计单位','暖通专业','参与本项目'],sources:['项目参建单位','设计合同范围','项目联系人'],
+    rule:'按项目核对单位和分工，优先推荐负责洁净区参数与设备选型的设计人。',
+    filters:['暖通设计团队','只看专业负责人'],
+    select:(p,strict)=>p.exclude || (strict&&!p.lead?'参与设计，但不是专业负责人':''),
+    result:p=>[p.title,'澄湖工业设计院 · 机电设计所',p.lead?'专业负责人':'专业设计人','项目：苏州澄芯半导体洁净厂房',`项目设计分工表：${p.scope}`,p.ask],
+    rows:[
+      {title:'沈工 · 暖通专业负责人',lead:true,scope:'负责洁净区温湿度、换气次数与空调机组选型审核。',ask:'带上温湿度控制精度及能耗对比，先确认选型参数。'},
+      {title:'顾工 · 暖通设计师',scope:'负责净化空调系统风量计算和设备表编制。',ask:'核实机组风量、过滤级别和设备表交付节点。'},
+      {title:'业主工程部负责人',exclude:'属于业主方，不是设计单位'},
+      {title:'机电安装项目经理',exclude:'承担施工安装，不负责设计选型'},
+      {title:'设计院给排水负责人',exclude:'专业不符'}
+    ]
+  },
+  {
+    id:'storage',name:'判断立库介入时机',client:'自动化立库集成商',type:'project',label:'找采购机会',unit:'个机会',
+    q:'我们做自动化立库整包。华东食品厂哪些项目现在适合谈方案？要有整库需求，已经定标的和只买货架的不要。',
+    slots:['华东 · 食品制造','自动化立库整包','可交流方案','排除已定标'],sources:['项目采购清单','业主跟进记录','招投标公告'],
+    rule:'只推荐有整包需求且仍可交流方案的项目。规划线索单独标注，未查到中标公告不能证明尚未定标。',
+    filters:['含待核实的规划','只看明确采购计划'],
+    select:(p,strict)=>p.exclude || (strict&&!p.plan?'目前仅有整库规划，未确认采购计划':''),
+    result:p=>[p.title,`${p.city} · 食品制造 · ${p.stage}`,p.plan?'采购计划已确认':'规划线索 · 待核实',p.scope,`${sceneDate(-p.days)} ${p.record}`,p.ask],
+    rows:[
+      {title:'青麦烘焙工厂 · 成品自动化仓',city:'安徽 · 滁州',stage:'初步设计',plan:true,scope:'业主拟整包采购：堆垛机、输送系统、货架、WMS。',days:3,record:'业主访谈：计划整包询价，正在征集方案，供应商尚未确定。',ask:'先约物流规划负责人，核对峰值出入库量和托盘规格。'},
+      {title:'禾湾乳品生产基地 · 低温立库',city:'浙江 · 嘉兴',stage:'方案设计',scope:'规划一体化冷库，包含存储、输送和调度系统。',days:9,record:'设计任务书要求整库方案比选，业主接受技术交流，采购方式及时间未定。',ask:'向业主确认整包招采范围，先不按在招项目报价。'},
+      {title:'瑞谷食品基地立库',exclude:'整库包已发布中标结果'},
+      {title:'湖滨调味品仓库',exclude:'清单仅含货架，无整包需求'},
+      {title:'丰谷食品厂二期',exclude:'仅列普通仓库，未见自动化立库需求'}
+    ]
+  },
+  {
+    id:'bid',name:'筛选能投的配电柜标',client:'低压成套设备厂',type:'bid',label:'查招投标',unit:'条公告',
+    q:'找广东工业厂房低压配电柜供货标，只看还在报名的，纯安装不要。我们是厂家，优先看能直接投的。',
+    slots:['广东 · 工业厂房','低压配电柜供货','报名未截止','排除纯安装'],sources:['招标公告库','变更与终止公告','标包资格条款'],
+    rule:'按最新公告核对报名截止日、供货范围和厂家资格。报名与投标是两个不同的截止时间。',
+    filters:['全部可报名标包','仅厂家可直接投'],
+    select:(p,strict)=>p.cancelled?'补充公告已终止采购':p.days<0?'报名已截止':p.install?'纯安装，不含柜体供货':strict&&!p.direct?'要求联合体投标，厂家不能单独投':'',
+    result:p=>[p.title,`${p.city} · ${p.code} · 投标截止 ${sceneDate(p.close)} 10:00`,`报名至 ${sceneDate(p.days)} 17:00`,p.direct?'接受制造商独立投标':'须与有资质的安装单位组成联合体',`${p.basis}：${p.desc}`,p.direct?'复核型式试验报告和同类业绩要求后报名。':'确认联合体牵头人、分工及安装资质后再决定是否参与。'],
+    rows:[
+      {title:'南湾电子厂二期 · 低压成套柜采购',city:'广东 · 东莞',code:'01 包',days:3,close:10,direct:true,basis:'更正公告第 2 条、资格条款 3.1',desc:'报名延期至所示日期，低压柜 36 面，制造商可独立投标。'},
+      {title:'云浦装备工厂 · 配电柜供货及安装',city:'广东 · 佛山',code:'02 包',days:6,close:14,basis:'招标文件第 3 条',desc:'供货与安装一并招标，要求设备制造商与安装企业联合投标。'},
+      {title:'深洲新材料车间配电柜',days:-1},
+      {title:'东浦工业厂房安装工程',days:8,install:true},
+      {title:'南港电器制造基地低压柜',days:3,cancelled:true}
+    ]
+  },
+  {
+    id:'epc',name:'从中标项目找总包',client:'工业地坪分包商',type:'company',label:'找企业',unit:'家总包',
+    q:'我们做工业地坪，想开发最近 90 天在湖北拿下工业厂房施工总包的企业。按公司去重，优先列出有多个项目的。',
+    slots:['湖北 · 工业厂房','近 90 天','施工总包','按企业去重'],sources:['中标结果公告','企业 ID 归并','项目参建单位'],
+    rule:'只统计正式中标的施工总包。同一企业按不同项目计数，公告更正和重复发布不重复计入。',
+    filters:['全部中标总包','至少 2 个项目'],
+    select:(p,strict)=>p.exclude || (strict && p.jobs.length<2?'近 90 天仅 1 个项目':''),
+    result:p=>[p.title,'湖北 · 厂房施工总包',`${p.jobs.length} 个中标项目`,`最近中标：${p.jobs[0].name}`,p.jobs.map(j=>`${sceneDate(-j.days)} 中标结果 · ${j.name}`).join('；'),'先联系总包项目商务部，核实地坪是否另行分包和材料入围要求。'],
+    rows:[
+      {title:'楚川工业建设有限公司',jobs:[{name:'武汉高端泵阀联合厂房',days:8},{name:'孝感动力电池壳体车间',days:49}]},
+      {title:'荆石建筑工程有限公司',jobs:[{name:'宜昌精密机加厂房',days:25}]},
+      {title:'鄂东建设集团',exclude:'仅有第一中标候选人公示，尚未定标'},
+      {title:'楚江机电安装公司',exclude:'中标范围为机电专业分包'},
+      {title:'襄南工程公司',exclude:'最后一次符合条件的中标已超过 90 天'}
+    ]
+  }
+];
+
+/* ================= 工业建筑案例页面 ================= */
+const sceneIcons = {
+  steel:'M2 21V9l7-4 7 4v12M2 9h14M5 21v-8h8v8M2 21h20M16 12l6-3v12M6 16h6',
+  owner:'M3 17a9 9 0 1 1 18 0M12 6v2M5 10l2 1M19 10l-2 1M12 16l4-5M14 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0M8 21h8',
+  clean:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 13-5M16 19l2 2 4-5',
+  storage:'M3 21V3M21 21V3M2 12h20M2 20h20M6 12V6h5v6M13 12V4h5v8M8 20v-5h8v5',
+  bid:'M5 21V3h10l4 4v14H5M14 3v6h5M8 9h3M8 13h8M8 17h5',
+  epc:'M3 21V4h11v17M14 10h7v11M1 21h22M7 8h3M7 12h3M7 16h3M17 14h1M17 17h1'
+};
+const strictQuestions = {
+  steel:'我们做钢结构，帮我找江苏、浙江还在设计的新建厂房，钢结构厂房单体面积至少 3 万㎡，已经开工的不要。',
+  owner:'找全国近半年发布的电力、化工拟在建项目，业主单位要同时有自控负责人和仪表负责人。',
+  clean:'苏州澄芯半导体洁净厂房，帮我找设计院的暖通专业负责人，只看参与本项目的负责人。',
+  storage:'华东食品厂里，哪些自动化立库有明确的整包采购计划，还能谈方案？不要只买货架或已定标的。',
+  bid:'找广东工业厂房还在报名的低压配电柜供货标，只看厂家可以独立投标的，纯安装不要。',
+  epc:'找最近 90 天在湖北至少中标 2 个工业厂房施工总包项目的企业，按公司去重。'
+};
+const sceneQuestion = (scene,strict) => strict ? strictQuestions[scene.id] : scene.q;
+// 聊天页只复用演示问法。其他描述交回原来的词表路由，避免把不同地区或条件套进固定样本。
+function exampleIntent(text){
+  const normalize = s=>s.replace(/[，。？！、,?!\s]/g,'');
+  const query = normalize(text);
+  for(const scene of SCENES){
+    if(scene.id==='owner') continue; // 业主岗位场景已有支持自由输入的项目筛选器
+    for(const strict of [false,true]){
+      if(query===normalize(sceneQuestion(scene,strict))) return {type:scene.type,scene,strict,slots:{},company:null};
+    }
+  }
+}
+function sceneSelection(scene,strict){
+  const rows = scene.rows || lookupOwnerProjects(analyze(scene.q));
+  const included = [], excluded = [];
+  rows.forEach(row=>{
+    const reason = scene.select(row,strict);
+    if(reason) excluded.push([row.title||row.name,reason]);
+    else included.push(scene.result(row));
+  });
+  return {included,excluded};
+}
+function sceneSlots(scene,strict){
+  const slots = scene.slots.slice();
+  if(scene.id==='steel') slots.pop();
+  slots.push(scene.filters[Number(strict)]);
+  return slots;
+}
+function renderScene(scene,strict){
+  const {included,excluded} = sceneSelection(scene,strict);
+  const path = scene.sources.map(esc).join('<em aria-hidden="true">→</em>');
+  return `<div class="ind-analysis">
+    <div class="ind-h"><span class="ind-step">1</span>意图识别<span class="ind-object">${esc(scene.label)}</span></div>
+    <div class="ind-slots">${sceneSlots(scene,strict).map(v=>`<span>${esc(v)}</span>`).join('')}</div>
+    <div class="ind-path"><b>查询顺序</b>${path}</div>
+    <p class="ind-rule">${esc(scene.rule)}</p>
+  </div>
+  <div class="ind-list">
+    <div class="ind-tools">
+      <div class="ind-h"><span class="ind-step">2</span>推荐结果<small aria-live="polite">${included.length} ${scene.unit} · 模拟数据</small></div>
+      <div class="ind-switch" role="group" aria-label="调整筛选条件">${scene.filters.map((filter,i)=>`<button type="button" data-strict="${i}" aria-pressed="${Boolean(i)===strict}">${esc(filter)}</button>`).join('')}</div>
+    </div>
+    <div class="ind-cards">${included.map(([title,meta,tag,main,proof,next])=>`
+      <article class="ind-match">
+        <h3>${esc(title)}</h3><div class="ind-meta">${esc(meta)}</div>
+        <div class="ind-hit ${tag.includes('待核实')?'pending':''}">${esc(tag)}</div>
+        <div>${esc(main)}</div>
+        <p class="ind-evidence">${esc(proof)}</p>
+        <div class="ind-next"><b>建议</b>${esc(next)}</div>
+      </article>`).join('') || '<p>没有满足全部条件的样本，未放宽筛选条件。</p>'}</div>
+    <details class="ind-skip"><summary>为什么另外 ${excluded.length} ${scene.unit}未入选？</summary>
+      <ul>${excluded.map(([title,reason])=>`<li><b>${esc(title)}</b><span>${esc(reason)}</span></li>`).join('')}</ul>
+    </details>
+  </div>`;
+}
+function mountScene(container,scene,initial,changed,options={}){
+  const draw = strict=>{
+    const open = container.querySelector('details')?.open;
+    container.innerHTML = renderScene(scene,strict);
+    if(options.analysis===false) container.querySelector('.ind-analysis')?.remove();
+    if(open) container.querySelector('details').open = true;
+    changed(strict);
+  };
+  container.onclick = event=>{
+    const filter = event.target.closest('[data-strict]');
+    if(!filter || filter.getAttribute('aria-pressed')==='true') return;
+    draw(filter.dataset.strict==='1');
+    container.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  };
+  draw(initial);
+}
+function sceneMonitor(r){
+  const {scene,strict} = r;
+  const {included,excluded} = sceneSelection(scene,strict);
+  return `<div class="mon-step"><span class="mon-k">① 输入</span><div class="mon-v">${esc(lastInput)}</div></div>
+    <div class="mon-step"><span class="mon-k">② 意图</span><div class="mon-v">${scene.label} · ${scene.client}</div></div>
+    <div class="mon-step"><span class="mon-k">③ 当前条件</span><div class="slot-chips">${sceneSlots(scene,strict).map(s=>`<span class="slot">${esc(s)}</span>`).join('')}</div></div>
+    <div class="mon-step"><span class="mon-k">④ 查询顺序</span>${scene.sources.map((s,i)=>`<div class="db-row hit"><span class="db-name">${i+1}. ${esc(s)}</span></div>`).join('')}</div>
+    <div class="mon-step"><span class="mon-k">⑤ 推荐结果</span><div class="mon-sum">候选 ${included.length+excluded.length} ${scene.unit}，排除 ${excluded.length} ${scene.unit}，推荐 <b>${included.length} ${scene.unit}</b>。<br>${esc(scene.rule)}</div></div>`;
+}
+const sceneNav = document.getElementById('sceneNav');
+sceneNav.innerHTML = SCENES.map(s=>`<a href="#case-${s.id}" data-case="${s.id}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${sceneIcons[s.id]}"/></svg>
+  <span><strong>${s.name}</strong><small>${s.client}</small></span></a>`).join('');
+document.getElementById('sceneShortcuts').innerHTML = '<b>工业建筑</b>'+SCENES.map(s=>`<button data-play="${s.id}">${s.name}</button>`).join('');
+function showScene(scene){
+  sceneNav.querySelectorAll('a').forEach(link=>{
+    if(link.dataset.case===scene.id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  document.getElementById('sceneClient').textContent = scene.client;
+  document.getElementById('sceneName').textContent = scene.name;
+  const output = document.getElementById('sceneOutput');
+  output.replaceChildren();
+  mountScene(output,scene,false,strict=>{
+    const question = sceneQuestion(scene,strict);
+    document.getElementById('sceneQuery').textContent = question;
+    document.getElementById('sceneLaunch').onclick = ()=>playScene(question);
+  });
+}
+function playScene(question){
+  if(busy) return;
+  modeNew.click();
+  resetChat();
+  navigate('pg-demo');
+  submit(question);
+}
+const pageHashes = {'pg-industry':'industry','pg-demo':'demo','pg-plan':'plan','pg-rules':'rules','pg-edge':'edge'};
+function navigate(id){
+  if(id==='pg-industry' && !sceneNav.querySelector('[aria-current]') && !document.getElementById('sceneOutput').children.length) showScene(SCENES[0]);
+  const current = sceneNav.querySelector('[aria-current]');
+  const next = id==='pg-industry' && current ? current.hash : '#'+pageHashes[id];
+  try{ if(location.hash!==next) history.pushState(null,'',next); }catch(_){}
+  switchTab(id);
+  window.scrollTo(0,0);
+}
+function loadSection(){
+  const hash = location.hash.slice(1);
+  if(hash==='owner-projects'){
+    switchTab('pg-demo');
+    if(!busy){ modeNew.click(); resetChat(); submit(document.querySelector('.owner-chip').dataset.q); }
+    return;
+  }
+  const page = Object.keys(pageHashes).find(id=>pageHashes[id]===hash) || 'pg-industry';
+  switchTab(page);
+  if(page==='pg-industry') showScene(SCENES.find(s=>'case-'+s.id===hash)||SCENES[0]);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',loadSection);
+
+loadSection();
 </script>
 </body>
 </html>
