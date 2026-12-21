@@ -251,6 +251,10 @@
   .p-rows div { color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .p-rows b { color:#333; font-weight:600; margin-left:4px; }
   .brand-hit { color:#1e6fff; font-weight:700; background:#e8f1ff; padding:1px 8px; border-radius:3px; font-size:12px; }
+  .brand-keyword-row { display:none; grid-column:1/-1; align-items:center; gap:6px; flex-wrap:wrap; }
+  .brand-keyword-label { color:#1e6fff !important; font-weight:700; }
+  .brand-keyword-chip { display:inline-block; color:#c9302c; background:#fff0ef; border:1px solid #ffd4d1; border-radius:4px; padding:1px 8px; font-size:12px; font-weight:700; }
+  .brand-keyword-chip mark { color:#c9302c; background:transparent; font-weight:800; }
   .hl { color:#ff7a1a; font-weight:700; }
 
   /* 账户态切换（演示用） */
@@ -384,7 +388,8 @@ window.addEventListener('message', e=>{
         <div>领域类型：<b>教育科研建筑</b></div>
         <div>地区：<b>山东省青岛市</b></div>
         <div>甲方单位：<b>青岛科技大学</b></div>
-        <div style="grid-column:1/-1">AI预测采购：<b>消防报警、电梯、综合布线、楼宇自控等设备</b></div>
+        <div style="grid-column:1/-1">AI预测产品词：<b>消防报警、电梯、综合布线、楼宇自控等设备</b></div>
+        <div class="brand-keyword-row" data-brand-keywords="霍尼韦尔 西门子 日立 通力 蒂森克虏伯"></div>
       </div>
     </div>
 
@@ -399,7 +404,8 @@ window.addEventListener('message', e=>{
         <div>领域类型：<b>大学及高级专科院校/市政配套</b></div>
         <div>地区：<b>海南省海口市</b></div>
         <div>甲方单位：<b>海南警察学院（政府）/海南政法职业学院</b></div>
-        <div style="grid-column:1/-1">AI预测产品词：<b>地源热泵、水地源热泵</b> <span class="brand-hit" id="brandHit1" style="display:none">品牌库命中：麦克维尔</span></div>
+          <div style="grid-column:1/-1">AI预测产品词：<b>地源热泵、水地源热泵</b></div>
+          <div class="brand-keyword-row" data-brand-keywords="麦克维尔"></div>
       </div>
     </div>
 
@@ -414,7 +420,8 @@ window.addEventListener('message', e=>{
         <div>领域类型：<b>中小学职业学校/车库/运动场</b></div>
         <div>地区：<b>上海市浦东新区</b></div>
         <div>甲方单位：<b>上海市浦东新区高东镇人民政府</b></div>
-        <div style="grid-column:1/-1">AI预测产品词：<b>地源热泵</b> <span class="brand-hit" id="brandHit2" style="display:none">品牌库命中：克莱门特</span></div>
+          <div style="grid-column:1/-1">AI预测产品词：<b>地源热泵</b></div>
+          <div class="brand-keyword-row" data-brand-keywords="克莱门特"></div>
       </div>
     </div>
 
@@ -429,7 +436,8 @@ window.addEventListener('message', e=>{
         <div>领域类型：<b>产业类项目/科研办公楼</b></div>
         <div>地区：<b>浙江省嘉兴市</b></div>
         <div>甲方单位：<b>凤凰湖科技城建设开发有限公司</b></div>
-        <div style="grid-column:1/-1">AI预测产品词：<b>弱电系统集成、智能照明、摄像机</b> <span class="brand-hit" id="brandHit3" style="display:none">品牌库命中：海康威视</span></div>
+          <div style="grid-column:1/-1">AI预测产品词：<b>弱电系统集成、智能照明、摄像机、电梯</b></div>
+          <div class="brand-keyword-row" data-brand-keywords="海康威视 大华 奥的斯 正泰"></div>
       </div>
     </div>
 
@@ -857,6 +865,23 @@ const cur = document.getElementById('modeCur');
     alert('搜索（演示）：'+curBid.textContent+' · '+document.getElementById('kwBid').value);
   }
 
+  function escapeBrandText(text){
+    return text.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+  function highlightBrandText(text,words){
+    const parts=words.filter(Boolean).map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    const pattern=parts.join('|');
+    return pattern?escapeBrandText(text).replace(new RegExp(pattern,'ig'),hit=>'<mark>'+escapeBrandText(hit)+'</mark>'):escapeBrandText(text);
+  }
+  function renderBrandKeywordRow(row,brandValues,words,active){
+    const matches=active&&words.length?brandValues.split(/\s+/).filter(brand=>brand&&words.some(word=>brand.toLowerCase().includes(word))):[];
+    row.innerHTML=matches.length?'<span class="brand-keyword-label">品牌库关键词：</span>'+matches.map(brand=>'<span class="brand-keyword-chip">'+highlightBrandText(brand,words)+'</span>').join(''):'';
+    row.style.display=matches.length?'flex':'none';
+  }
+  function syncBrandKeywordRows(){
+    document.querySelectorAll('#pageList .brand-keyword-row').forEach(row=>renderBrandKeywordRow(row,row.dataset.brandKeywords||'',[],false));
+  }
+  syncBrandKeywordRows();
   function doSearch(){
     const words=document.getElementById('kw').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const mode=cur.textContent;
@@ -869,6 +894,8 @@ const cur = document.getElementById('modeCur');
       const hit=words.every(word=>scope.toLowerCase().includes(word));
       card.hidden=!hit;
       if(hit)count++;
+      const brandRow=card.querySelector('.brand-keyword-row');
+      if(brandRow)renderBrandKeywordRow(brandRow,brandRow.dataset.brandKeywords||card.dataset.brands,words,mode==='按品牌库');
       card.querySelector('.brand-hit')?.style.setProperty('display',hit&&mode==='按品牌库'&&words.length?'':'none');
     });
     document.getElementById('projectCount').textContent=count?
