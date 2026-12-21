@@ -193,13 +193,15 @@ body.drawer-open .drawer { transform:none; visibility:visible; transition-delay:
 .chat-log { min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; padding:5px var(--pad) 22px; scroll-padding-top:10px; font-size:14px; line-height:1.85; overflow-wrap:anywhere; }
 .chat-log::-webkit-scrollbar { width:5px; }
 .chat-log::-webkit-scrollbar-thumb { background:#bbcbe270; }
-.intro { padding-top:clamp(26px,8vh,100px); }
+.intro { padding-top:clamp(15px,4vh,54px); }
 .intro h2 { font-size:22px; color:#162553; margin-bottom:6px; line-height:1.5; }
 .intro p { font-size:14px; line-height:1.85; color:#566786; }
-.examples { margin-top:30px; }
+.examples { margin-top:20px; }
 .examples h3 { color:#75839d; font-size:13px; font-weight:500; margin-bottom:10px; }
 .examples button { display:flex; width:100%; align-items:center; justify-content:space-between; gap:10px; background:#ffffffc9; text-align:left; border:1px solid #e2eaf9; border-radius:12px; padding:13px 15px; margin:10px 0; color:#34476b; line-height:1.65; box-shadow:0 3px 10px #375fa006; transition:border-color .2s,background .2s; }
 .examples button span { min-width:0; overflow-wrap:anywhere; }
+.examples button strong { display:block; color:#23446e; font-weight:650; }
+.examples button small { display:block; margin-top:2px; color:#566786; font-size:13px; line-height:1.55; }
 .examples button svg { color:#7495da; }
 .examples button:hover,.next button:hover { color:#125ed2; background:#f3f7ff; border-color:#a9c6ff; }
 .turn { display:flow-root; }
@@ -499,14 +501,14 @@ body.drawer-open .btn-adv { padding-inline:9px; }
   </header>
   <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="搜索顾问对话记录" tabindex="0">
     <div class="intro" id="intro">
-      <h2>您想找什么项目？</h2>
-      <p>发来公司名称、主营产品或一句需求，我会帮您整理标题词和产品词，复制到左侧就能试搜。</p>
-      <div class="examples" id="examples"><h3>试试这样问</h3></div>
+      <h2>哪些项目可能用得上您的产品？</h2>
+      <p>说说您卖什么产品、做什么工程，或想找哪类项目。我会推荐标题词和产品词，复制到左侧就能试搜。</p>
+      <div class="examples" id="examples"><h3>选一个和您业务相近的场景</h3></div>
     </div>
   </div>
   <footer class="chat-foot">
     <div class="composer">
-      <textarea id="message" rows="2" maxlength="4000" aria-label="发送业务描述或追问" placeholder="输入公司名称、产品业务，或想找的项目…"></textarea>
+      <textarea id="message" rows="2" maxlength="4000" aria-label="发送业务描述或追问" placeholder="说说您的业务，或直接问该怎么搜…"></textarea>
       <div class="compose-row"><span>Enter 发送 · Ctrl+Enter 换行</span><button class="send" id="send" aria-label="发送" title="发送" disabled></button></div>
     </div>
     <div class="chat-note">原型演示 · 搜索建议仅供参考，请结合实际业务确认</div>
@@ -520,7 +522,7 @@ body.drawer-open .btn-adv { padding-inline:9px; }
     <h3>AI 搜索顾问 · 对话演示</h3>
     <div class="m-sub">本地示例数据，不调用线上百炼应用，也不会访问输入的网址。左侧为示例项目。</div>
     <h4>用三句话演示连续追问</h4>
-    <div class="demo-steps">打开右下角「AI搜词」，发送第一条例句。接着回复「制造业」，再问「客户关注哪些阶段的项目」。每轮会带上前文，调整建议。</div>
+    <div class="demo-steps">打开右下角「AI搜词」，选择「找立库总包项目」，接着回复「只看早期项目」，即可看到搜索建议随需求更新。也可以选择「找制造业设备采购」，试搜 AGV 和无人叉车的采购机会。</div>
     <h4>复制到左侧试搜</h4>
     <ul><li>依次复制标题词、产品词，选中左侧对应框中的旧内容再粘贴。每次只复制一行关键词，以中文逗号分隔。点一个词可单独复制。</li><li>同一组内任一词命中即可，两组之间可选「并且」或「或者」。复制不会替换任何已有条件。</li><li>收起顾问保留本页的对话和草稿；点右上角「新对话」重新开始。左侧检索不会清空对话。</li></ul>
   </div>
@@ -599,9 +601,8 @@ $('btnSearch').addEventListener('click', function(){ doSearch(); toast('已按�
 /* ================= 右侧：连续对话 ================= */
 const logBox = $('chatLog'), draft = $('message');
 const examples = [
-  '浙江华叉智能装备有限公司 https://www.sinofork.com/',
-  '我们做自动化立体仓库总包，想找新建和改造项目',
-  '主营空压机、开关柜、变压器，怎么搜制造业项目？'
+  {title:'找立库总包项目', prompt:'我们做自动化立体仓库总包，想找整库新建或改造项目，怎么搜？'},
+  {title:'找制造业设备采购', prompt:'我们供应 AGV 和无人叉车，想找制造业工厂的设备采购机会，怎么搜？'}
 ];
 function element(tag, cls, text){
   const node=document.createElement(tag);
@@ -643,10 +644,13 @@ function updateComposer(){
   resizeDraft();
 }
 function writeDraft(text){ draft.value=text; updateComposer(); draft.focus({preventScroll:true}); }
-function promptButton(text,example=false){
+function promptButton(text,title){
   const button=element('button');
-  button.append(element('span','',text));
-  if(example) button.append(icon('arrow',16));
+  const label=element('span');
+  if(title) label.append(element('strong','',title),element('small','',text));
+  else label.textContent=text;
+  button.append(label);
+  if(title) button.append(icon('arrow',16));
   button.onclick=()=>{
     if(pending) return;
     if(draft.value.trim()) writeDraft(draft.value+'\n'+text);
@@ -654,7 +658,7 @@ function promptButton(text,example=false){
   };
   return button;
 }
-examples.forEach(text=>$('examples').append(promptButton(text,true)));
+examples.forEach(({title,prompt})=>$('examples').append(promptButton(prompt,title)));
 
 /* 本地原型的对话样例。只使用输入及预设示例，不访问网址。 */
 const topics=[
@@ -956,7 +960,7 @@ $('newChat').onclick=()=>{
   logBox.replaceChildren($('intro'));
   $('intro').hidden=false;
   $('newChat').hidden=true;
-  draft.placeholder='输入公司名称、产品业务，或想找的项目…';
+  draft.placeholder='说说您的业务，或直接问该怎么搜…';
   writeDraft(''); logBox.scrollTop=0;
 };
 
