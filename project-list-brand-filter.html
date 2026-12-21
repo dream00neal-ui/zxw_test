@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中项网 · 项目列表 / 品牌筛选 / 项目详情</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#333; font-size:13px; }
+  a { color:#1e6fff; text-decoration:none; cursor:pointer; }
+  .watermark { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999;
+    background-image:repeating-linear-gradient(-30deg, transparent 0 180px, rgba(30,111,255,.045) 180px 360px);
+    display:flex; align-items:center; justify-content:center; }
+  .watermark span { transform:rotate(-30deg); font-size:14px; color:rgba(30,111,255,.10); letter-spacing:2px; white-space:nowrap; }
+
+  /* ===== 顶栏 ===== */
+  .topbar { background:#fff; border-bottom:1px solid #e5e8ef; display:flex; align-items:center; height:44px; padding:0 20px; position:sticky; top:0; z-index:100; }
+  .logo { font-weight:700; font-size:16px; color:#1e6fff; }
+  .logo em { font-style:normal; color:#e23c3c; font-size:11px; margin-left:6px; }
+  .topmenu { margin-left:40px; display:flex; gap:22px; color:#666; }
+  .topmenu span.active { color:#1e6fff; font-weight:600; }
+  .topright { margin-left:auto; color:#999; font-size:12px; display:flex; gap:16px; }
+
+  .layout { display:flex; max-width:1440px; margin:12px auto; gap:12px; padding:0 20px; }
+
+  /* ===== 左侧栏 ===== */
+  .sidebar { width:56px; flex:none; background:#fff; border:1px solid #e5e8ef; border-radius:6px; padding:10px 0; display:flex; flex-direction:column; align-items:center; gap:14px; color:#7a8699; position:sticky; top:56px; height:fit-content; }
+  .sidebar i { font-style:normal; width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:#f4f7ff; border-radius:6px; font-size:16px; }
+
+  /* ===== 主区 ===== */
+  .main { flex:1; min-width:0; }
+  .crumb { color:#999; font-size:12px; margin:0 0 8px 2px; }
+  .card { background:#fff; border:1px solid #e5e8ef; border-radius:8px; margin-bottom:12px; overflow:hidden; }
+  .card-h { padding:12px 16px; border-bottom:1px solid #eef1f6; display:flex; align-items:center; gap:10px; }
+  .card-h b { font-size:14px; }
+  .badge-ai { font-size:11px; color:#7a4dff; background:#f2ecff; border:1px solid #e2d6ff; padding:1px 8px; border-radius:10px; }
+  .badge-new { font-size:11px; color:#fff; background:#ff6b35; padding:1px 8px; border-radius:10px; }
+  .badge-beta { font-size:11px; color:#1e6fff; background:#e8f1ff; border:1px solid #c8dcff; padding:1px 8px; border-radius:10px; }
+  .card-b { padding:14px 16px; }
+
+  /* 项目头 */
+  .proj-title { font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .tag { font-size:11px; padding:1px 8px; border-radius:3px; }
+  .tag.e { color:#0aa; background:#e6faf8; } .tag.g { color:#fff; background:#1e6fff; }
+  .proj-meta { color:#888; font-size:12px; margin:6px 0 2px; }
+
+  /* ===== 项目跟踪时间线 ===== */
+  .tl { display:flex; overflow-x:auto; padding:8px 4px 4px; gap:2px; }
+  .tl-node { min-width:120px; text-align:center; position:relative; padding:6px 4px; border-radius:6px; cursor:pointer; }
+  .tl-node:hover { background:#f4f8ff; }
+  .tl-node .d { font-size:11px; color:#999; }
+  .tl-node .n { font-size:12px; font-weight:600; color:#333; margin:3px 0; }
+  .tl-node .c { font-size:11px; color:#1e6fff; }
+  .tl-node.on { background:#e8f1ff; }
+  .tl-node.on .n { color:#1e6fff; }
+  .tl-line { height:3px; background:linear-gradient(90deg,#c8dcff,#1e6fff); border-radius:2px; margin:0 30px; }
+  .tl-arrow { display:flex; align-items:center; gap:6px; margin-left:auto; font-size:12px; color:#999; }
+  .tl-arrow b { color:#1e6fff; }
+
+  /* ===== 二级导航 ===== */
+  .subnav { display:flex; gap:4px; border-bottom:2px solid #e5e8ef; background:#fff; padding:0 8px; overflow-x:auto; }
+  .subnav a { padding:11px 14px; color:#666; font-size:13px; border-bottom:2px solid transparent; margin-bottom:-2px; white-space:nowrap; }
+  .subnav a.on { color:#1e6fff; font-weight:700; border-color:#1e6fff; }
+  .subnav a .badge-new { margin-left:4px; }
+  .tabwrap { background:#fff; border:1px solid #e5e8ef; border-radius:8px; margin-bottom:12px; overflow:hidden; }
+  .tabpane { display:none; }
+  .tabpane.on { display:block; }
+
+  /* ribbon（挂卡片左上角，随卡片圆角） */
+  .ribbon { display:inline-block; background:#1e6fff; color:#fff; font-size:12px; padding:3px 14px; border-radius:8px 0 8px 0; margin:14px 16px 4px; }
+
+  /* ===== 筛选栏 ===== */
+  .filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 16px; background:#f8fafd; border-bottom:1px solid #eef1f6; }
+  .filter input[type=text] { height:30px; border:1px solid #d9e0ea; border-radius:4px; padding:0 10px; width:280px; }
+  .filter select { height:30px; border:1px solid #d9e0ea; border-radius:4px; padding:0 6px; background:#fff; }
+  .filter label { color:#555; display:flex; align-items:center; gap:4px; }
+  .btn { height:30px; padding:0 16px; border-radius:4px; border:1px solid #1e6fff; cursor:pointer; font-size:13px; }
+  .btn.pri { background:#1e6fff; color:#fff; }
+  .btn.plain { background:#fff; color:#1e6fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; padding:10px 16px; border-bottom:1px solid #eef1f6; align-items:center; }
+  .chip { padding:3px 12px; border-radius:14px; border:1px solid #d9e0ea; background:#fff; color:#555; cursor:pointer; font-size:12px; }
+  .chip.on { background:#1e6fff; color:#fff; border-color:#1e6fff; }
+  .chip .cnt { opacity:.75; margin-left:2px; }
+  .disclaimer { padding:8px 16px; color:#b0852e; background:#fffaf0; font-size:12px; border-bottom:1px solid #f5ead0; }
+
+  /* ===== 表格 ===== */
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:#f4f7fb; color:#666; font-weight:600; text-align:left; padding:9px 12px; font-size:12px; border-bottom:1px solid #e5e8ef; white-space:nowrap; }
+  td { padding:9px 12px; border-bottom:1px solid #f0f3f8; vertical-align:top; }
+  tr:hover td { background:#f8fbff; }
+  .mat { font-weight:600; color:#333; }
+  .mat .spec { font-weight:400; color:#999; font-size:11px; margin-left:6px; }
+  .brand { color:#1e6fff; font-weight:600; }
+  .stage-t { font-size:11px; padding:1px 8px; border-radius:3px; white-space:nowrap; }
+  .st-1 { color:#8a6d3b; background:#fdf6e3; } .st-2 { color:#6b5bd6; background:#f0edfc; }
+  .st-3 { color:#1e6fff; background:#e8f1ff; } .st-4 { color:#129a4e; background:#e8f9ef; }
+  .st-5 { color:#555; background:#f0f0f0; } .st-6 { color:#0a8fa8; background:#e4f6fa; }
+  .st-x { color:#c56; background:#fdeef2; }
+  .risk { color:#e67e22; background:#fdf3e7; font-size:11px; padding:1px 6px; border-radius:3px; }
+  .dol { font-family:menlo,monospace; font-size:12px; }
+  .dash { color:#c0c6d0; }
+
+  /* 状态列 */
+  .st { font-size:12px; white-space:nowrap; }
+  .st .ic { display:inline-block; width:16px; text-align:center; }
+  .ok { color:#129a4e; } .ing { color:#1e6fff; } .wait { color:#aaa; } .dev { color:#e67e22; }
+  .conf { display:inline-block; min-width:34px; text-align:center; font-size:11px; padding:0 6px; border-radius:8px; }
+  .c-hi { background:#e8f9ef; color:#129a4e; } .c-md { background:#e8f1ff; color:#1e6fff; } .c-lo { background:#fdf3e7; color:#e67e22; }
+
+  /* 对账条 */
+  .recon { display:flex; align-items:center; gap:16px; background:linear-gradient(90deg,#eef4ff,#f8fbff); border:1px solid #d8e6ff; border-radius:6px; padding:10px 16px; margin-bottom:12px; flex-wrap:wrap; }
+  .recon b { font-size:15px; color:#1e6fff; }
+  .recon .seg { color:#555; font-size:12px; }
+  .recon .seg i { font-style:normal; font-weight:700; margin-left:2px; }
+  .recon .src { margin-left:auto; color:#999; font-size:11px; }
+
+  .float-r { position:fixed; right:16px; top:40%; display:flex; flex-direction:column; gap:8px; z-index:50; }
+  .frb { background:#1e6fff; color:#fff; padding:8px 10px; border-radius:6px; font-size:12px; writing-mode:vertical-lr; cursor:pointer; box-shadow:0 2px 8px rgba(30,111,255,.3); }
+  .frb.alt { background:#7a4dff; }
+
+  .note { color:#999; font-size:12px; margin-top:8px; }
+
+  /* ===== 招投标列表页 ===== */
+  .bid-tabs { display:flex; gap:8px; margin-bottom:10px; }
+  .bid-tabs span { background:#fff; border:1px solid #d9e0ea; color:#555; border-radius:4px; padding:5px 16px; cursor:pointer; font-size:12.5px; }
+  .bid-tabs span.on { background:#1e6fff; border-color:#1e6fff; color:#fff; font-weight:600; }
+  .bid-count { padding:8px 4px; font-size:12.5px; color:#666; }
+  .bid-count b { color:#ff7a1a; }
+  .bid-t { font-size:11px; padding:1px 8px; border-radius:3px; white-space:nowrap; }
+  .bt-zb { color:#1e6fff; background:#e8f1ff; } .bt-cj { color:#129a4e; background:#e8f9ef; } .bt-xb { color:#8a6d3b; background:#fdf6e3; }
+
+  /* ===== 预热弹窗（品牌库数据准备中） ===== */
+  .warm-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:1500; align-items:center; justify-content:center; }
+  .warm-bg.on { display:flex; }
+  .warm { background:#fff; border-radius:12px; width:380px; overflow:hidden; box-shadow:0 12px 40px rgba(0,0,0,.2); }
+  .warm .top { background:linear-gradient(120deg,#1e6fff,#4d9aff); padding:22px 24px 18px; color:#fff; position:relative; }
+  .warm .top h4 { font-size:16px; margin-bottom:6px; }
+  .warm .top p { font-size:12px; opacity:.9; line-height:1.7; }
+  .warm .top .pulse { position:absolute; top:16px; right:20px; font-size:11px; background:rgba(255,255,255,.2); border-radius:10px; padding:2px 10px; display:flex; align-items:center; gap:6px; }
+  .pulse .dot { width:7px; height:7px; border-radius:50%; background:#ffd76e; animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  .warm .mid { padding:18px 24px 6px; }
+  .warm .mid .val { font-size:13px; color:#444; line-height:1.9; margin-bottom:6px; }
+  .warm .mid .val b { color:#1e6fff; }
+  .warm .mid .val .no { font-style:normal; display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:#1e6fff; color:#fff; border-radius:50%; font-size:11px; margin-right:8px; vertical-align:2px; }
+  .warm .bot { padding:12px 24px 18px; display:flex; align-items:center; gap:10px; border-top:1px solid #f0f3f8; margin-top:8px; }
+  .warm .bot .skip { margin-left:auto; color:#1e6fff; font-size:13px; cursor:pointer; background:#e8f1ff; border-radius:4px; padding:6px 18px; }
+  .warm .bot .skip:hover { background:#d8e8ff; }
+  .mi.lock.prep { color:#9aa5b5; border-top:1px dashed #e5e8ef; margin-top:4px; padding-top:9px; }
+  .mi.lock.prep .viplock { color:#7a8699; background:#eef1f6; border-color:#dfe4ec; }
+
+  .footer { text-align:center; color:#aab; font-size:11px; padding:16px 0 30px; }
+  /* 弹出说明 */
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:1000; align-items:center; justify-content:center; }
+  .modal-bg.on { display:flex; }
+  .modal { background:#fff; border-radius:10px; width:560px; max-height:80vh; overflow:auto; padding:22px 26px; }
+  .modal h3 { color:#1e6fff; margin-bottom:10px; font-size:15px; }
+  .modal p { color:#555; line-height:1.8; font-size:12.5px; margin-bottom:8px; }
+  .modal .close { float:right; color:#999; cursor:pointer; font-size:18px; }
+
+  /* ===== 列表页样式（合并，card→cardL） ===== */
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#333; font-size:13px; }
+  a { color:#1e6fff; text-decoration:none; cursor:pointer; }
+  .watermark { position:fixed; inset:0; pointer-events:none; z-index:9999;
+    display:flex; align-items:center; justify-content:center; }
+  .watermark span { transform:rotate(-30deg); font-size:14px; color:rgba(30,111,255,.08); letter-spacing:2px; white-space:nowrap; }
+
+  /* ===== 顶栏（对齐列表页截图） ===== */
+  .topbar { background:#fff; border-bottom:1px solid #e5e8ef; padding:8px 24px 0; position:sticky; top:0; z-index:100; }
+  .top-row { display:flex; align-items:center; gap:18px; }
+  .logo { font-weight:800; font-size:17px; color:#1e6fff; white-space:nowrap; }
+  .logo em { font-style:normal; color:#e23c3c; font-size:11px; margin-left:6px; }
+  .logo .slogan { font-size:10px; color:#999; font-weight:400; display:block; margin-top:1px; }
+  .topmenu { display:flex; gap:20px; color:#666; margin-left:20px; }
+  .topmenu span { padding:4px 2px; }
+  .topmenu span.active { color:#1e6fff; font-weight:700; border-bottom:2px solid #1e6fff; }
+  .topright { margin-left:auto; color:#999; font-size:12px; display:flex; gap:14px; align-items:center; }
+  .bell { position:relative; font-size:16px; }
+  .bell b { position:absolute; top:-6px; right:-10px; background:#e23c3c; color:#fff; font-size:10px; border-radius:8px; padding:0 4px; }
+  .acc { display:flex; align-items:center; gap:6px; color:#555; }
+
+  .layout { display:flex; max-width:1500px; margin:0 auto; min-height:calc(100vh - 90px); }
+
+  /* ===== 深色左侧导航 ===== */
+  .nav { width:200px; flex:none; background:#17203a; color:#aab4c8; padding:12px 0; font-size:12.5px; }
+  .nav .vip { margin:0 12px 10px; }
+  .vipbox { border:1px solid #2c3757; border-radius:6px; padding:8px 10px; margin-bottom:6px; color:#c7d0e2; }
+  .vipbox.cur { background:#202b4d; border-color:#3a4a7d; }
+  .vipbox b { display:block; color:#fff; font-size:12.5px; }
+  .vipbox span { font-size:10.5px; color:#7d8aa5; }
+  .nav .grp { padding:8px 14px 4px; color:#6d7894; font-size:11px; }
+  .nav .it { padding:8px 14px 8px 26px; cursor:pointer; }
+  .nav .it:hover { color:#fff; background:#1c2745; }
+  .nav .it.on { color:#fff; background:#1e6fff; border-radius:0; box-shadow:inset 3px 0 0 #ffb13c; }
+
+  /* ===== 主区 ===== */
+  .main { flex:1; min-width:0; padding:14px 20px 30px; }
+
+  /* 搜索横幅 */
+  .banner { background:linear-gradient(90deg,#1e6fff,#3f8cff); border-radius:8px 8px 0 0; padding:12px 20px 16px; color:#fff; }
+  .banner .btabs { display:flex; gap:20px; margin-bottom:12px; }
+  .btabs span { color:#cfe0ff; cursor:pointer; padding:3px 0; }
+  .btabs span.on { color:#fff; font-weight:700; background:#fff; color:#1e6fff; padding:3px 14px; border-radius:14px; }
+  .searchbox { display:flex; align-items:center; background:#fff; border-radius:6px; padding:6px 8px 6px 14px; position:relative; }
+  .searchbox input { border:none; outline:none; flex:1; font-size:14px; color:#333; height:32px; }
+  .searchbox .orange { background:#ff7a1a; color:#fff; border:none; border-radius:4px; padding:0 22px; height:32px; font-size:14px; cursor:pointer; white-space:nowrap; }
+  .searchbox .adv { color:#1e6fff; font-size:12px; margin:0 12px; white-space:nowrap; }
+  .mode-drop { position:relative; }
+  .mode-cur { display:flex; align-items:center; gap:6px; color:#1e6fff; font-size:12px; white-space:nowrap; cursor:pointer; padding-right:10px; border-right:1px solid #e5e8ef; }
+  .mode-cur::after { content:"▾"; font-size:10px; }
+  .mode-menu { position:absolute; top:38px; left:0; background:#fff; border:1px solid #d9e0ea; border-radius:6px; box-shadow:0 6px 24px rgba(0,0,0,.12); z-index:300; width:230px; padding:6px 0; display:none; }
+  .mode-menu.on { display:block; }
+  .mi { display:flex; align-items:center; gap:8px; padding:7px 14px; color:#444; cursor:pointer; white-space:nowrap; }
+  .mi:hover { background:#f4f8ff; }
+  .mi .tick { width:16px; color:#1e6fff; visibility:hidden; }
+  .mi.on .tick { visibility:visible; }
+  .mi.on { color:#1e6fff; font-weight:600; }
+  .mi .new { font-size:10px; color:#fff; background:#ff6b35; padding:0 5px; border-radius:8px; }
+  .mi .viplock { margin-left:auto; font-size:10px; color:#b98b2e; background:#fff5df; border:1px solid #f0dfae; padding:0 6px; border-radius:8px; white-space:nowrap; }
+  .mi.lock { color:#b6bdc8; cursor:not-allowed; }
+  .mi.lock:hover { background:none; }
+  .mi.lock .tick { color:#b6bdc8; }
+  .hot { margin-top:10px; font-size:12px; color:#cfe0ff; display:flex; flex-wrap:wrap; gap:6px 12px; }
+  .hot a { color:#fff; opacity:.9; } .hot a:hover { opacity:1; text-decoration:underline; }
+
+  /* 筛选行 */
+  .filterbar { background:#fff; border:1px solid #d9e0ea; border-top:none; padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; border-radius:0 0 8px 8px; margin-bottom:12px; }
+  .filterbar select { height:28px; border:1px solid #d9e0ea; border-radius:4px; background:#fff; color:#555; font-size:12px; }
+  .filterbar .lbl { color:#888; font-size:12px; }
+  .filterbar input[type=date] { height:28px; border:1px solid #d9e0ea; border-radius:4px; font-size:12px; color:#555; }
+  .filterbar .op { margin-left:auto; font-size:12px; display:flex; gap:14px; }
+
+  /* 结果条 */
+  .result-bar { display:flex; align-items:center; gap:14px; padding:8px 4px; font-size:12.5px; color:#666; flex-wrap:wrap; }
+  .result-bar b { color:#ff7a1a; }
+  .result-bar .ck { display:flex; align-items:center; gap:4px; color:#555; }
+  .result-bar .more { color:#1e6fff; }
+
+  /* 项目卡片 */
+  .cardL { background:#fff; border:1px solid #e5e8ef; border-radius:8px; margin-bottom:10px; overflow:hidden; }
+  .cardL:hover { border-color:#b9d2ff; box-shadow:0 2px 10px rgba(30,111,255,.08); }
+  .p-title { padding:12px 16px 4px; font-size:15px; font-weight:700; }
+  .p-title a { color:#333; } .p-title a:hover { color:#1e6fff; }
+  .ptag { font-size:10.5px; padding:0 7px; border-radius:3px; font-weight:400; margin-right:6px; vertical-align:1px; }
+  .ptag.hit { color:#0a8; background:#e6faf4; } .ptag.vip { color:#b98b2e; background:#fff5df; }
+  .ptag.trk { color:#7a4dff; background:#f0ecff; } .ptag.epc { color:#fff; background:#1e6fff; }
+  .p-rows { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px 20px; padding:8px 16px 12px; font-size:12.5px; }
+  .p-rows div { color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .p-rows b { color:#333; font-weight:600; margin-left:4px; }
+  .brand-hit { color:#1e6fff; font-weight:700; background:#e8f1ff; padding:1px 8px; border-radius:3px; font-size:12px; }
+  .hl { color:#ff7a1a; font-weight:700; }
+
+  /* 账户态切换（演示用） */
+  .role-sw { position:fixed; left:12px; bottom:12px; background:#17203a; color:#fff; border-radius:8px; padding:10px 14px; z-index:500; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.25); }
+  .role-sw b { color:#ffb13c; display:block; margin-bottom:6px; }
+  .role-sw button { background:#2c3757; color:#cfe0ff; border:1px solid #3a4a7d; border-radius:4px; padding:4px 12px; margin-right:6px; cursor:pointer; font-size:12px; }
+  .role-sw button.on { background:#1e6fff; color:#fff; border-color:#1e6fff; }
+
+  /* 升级提示 toast */
+  .toast { position:fixed; top:70px; left:50%; transform:translateX(-50%) translateY(-16px); background:#fff; border:1px solid #f0dfae; box-shadow:0 8px 30px rgba(0,0,0,.15); border-radius:8px; padding:12px 18px; z-index:2000; display:none; align-items:center; gap:12px; opacity:0; transition:all .25s; }
+  .toast.on { display:flex; opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .ic { font-size:22px; }
+  .toast .txt b { display:block; color:#b9762e; font-size:13px; margin-bottom:2px; }
+  .toast .txt span { color:#888; font-size:12px; }
+  .toast .up { background:linear-gradient(90deg,#ffb13c,#ff7a1a); color:#fff; border:none; border-radius:4px; padding:7px 16px; cursor:pointer; font-size:12.5px; white-space:nowrap; }
+  .toast .x { color:#bbb; cursor:pointer; margin-left:4px; }
+
+  .footer { text-align:center; color:#aab; font-size:11px; padding:10px 0 24px; }
+
+</style>
+<link rel="stylesheet" href="./prototype-nav.css">
+</head>
+<body data-prototype="project">
+<nav class="prototype-nav" aria-label="原型导航">
+  <a class="project-global-back" href="./">‹ 原型导航</a>
+</nav>
+
+<div class="watermark"><span>中项网 CCPIT PROJECT LINK 2026-11-25 · 原型V1</span></div>
+
+<!-- 顶栏 -->
+<div class="topbar">
+  <div class="logo">中项网<em>SIEMENS</em></div>
+  <div class="topmenu">
+    <span class="active" id="mProj" style="cursor:pointer" onclick="showPage('list')">项目信息</span><span style="cursor:pointer" onclick="showPage('bid')">招投标</span><span>找客户</span><span>找人脉</span><span>找渠道</span>
+  </div>
+  <div class="topright"><span>优选项目库</span><span>小秘书</span><span>帮助中心</span><span>服务中心</span><span class="acc" id="accTag" style="cursor:pointer" onclick="showPage('list')">👤 内测账户</span></div>
+</div>
+
+<script>
+function showPage(p){
+  document.getElementById("pageList").style.display=p==="list"?"":"none";
+  document.getElementById("pageBid").style.display=p==="bid"?"":"none";
+  document.getElementById("pageDetail").style.display=p==="legacyDetail"?"":"none";
+  document.getElementById("pageDetailNew").style.display=p==="detail"?"":"none";
+  document.querySelector('.topbar').style.display=p==="detail"?"none":"";
+  const roleSw=document.querySelector('.role-sw'); if(roleSw) roleSw.style.display=p==="detail"?"none":"";
+  document.getElementById("mProj").classList.toggle("active", p!=="bid");
+  window.scrollTo({top:0});
+}
+function gotoDetail(){showPage("detail");}
+function backToList(){showPage("list");}
+window.addEventListener('message', e=>{
+  const frame=document.querySelector('#pageDetailNew iframe');
+  if(frame && e.source===frame.contentWindow && e.data==='return-to-project-list')backToList();
+});
+</script>
+<div id="pageList">
+<div class="layout">
+  <!-- 深色左侧导航 -->
+  <div class="nav">
+    <div class="vip">
+      <div class="vipbox"><b>中项通定制版</b><span>专属定制·联系客户经理</span></div>
+      <div class="vipbox"><b>中项网尊享版</b><span>品牌库搜索等尊享权益</span></div>
+      <div class="vipbox cur"><b>中项网标准版</b><span>基础商机检索</span></div>
+    </div>
+    <div class="grp">找商机</div>
+    <div class="it on">项目信息</div>
+    <div class="it">中项采</div><div class="it">招投标</div><div class="it">土地及前期</div>
+    <div class="it">项目引荐服务</div>
+    <div class="grp">拓客</div>
+    <div class="it">找客户</div><div class="it">找人脉</div><div class="it">找渠道</div>
+    <div class="grp">我的</div>
+    <div class="it">目标商机</div><div class="it">海外商机</div><div class="it">CRM</div>
+  </div>
+
+  <div class="main">
+    <!-- 搜索横幅 -->
+    <div class="banner">
+      <div class="btabs"><span>全部项目</span><span class="on">拟在建项目</span><span>原始项目</span><span>审批资讯</span></div>
+      <div class="searchbox">
+        <div class="mode-drop">
+          <div class="mode-cur" id="modeCur" onclick="toggleMode(event)">按产品词</div>
+          <div class="mode-menu" id="modeMenu">
+            <div class="mi" data-mode="默认" onclick="pickMode(this)"><span class="tick">✓</span>默认</div>
+            <div class="mi" data-mode="按标题" onclick="pickMode(this)"><span class="tick">✓</span>按标题</div>
+            <div class="mi on" data-mode="按产品词" onclick="pickMode(this)"><span class="tick">✓</span>按产品词</div>
+            <div class="mi" data-mode="按品牌库" onclick="pickMode(this)"><span class="tick">✓</span>按品牌库</div>
+            <div class="mi" data-mode="按工艺流程" onclick="pickMode(this)"><span class="tick">✓</span>按工艺流程<span class="new">new</span></div>
+            <div class="mi" data-mode="按参与方" onclick="pickMode(this)"><span class="tick">✓</span>按参与方</div>
+            <div class="mi" data-mode="按所需设备" onclick="pickMode(this)"><span class="tick">✓</span>按所需设备</div>
+            <div class="mi" data-mode="按商机描述" onclick="pickMode(this)"><span class="tick">✓</span>按商机描述</div>
+            <div class="mi" data-mode="按项目详情" onclick="pickMode(this)"><span class="tick">✓</span>按项目详情</div>
+          </div>
+        </div>
+        <input id="kw" placeholder="请输入搜索关键词" onkeydown="if(event.key==='Enter'&&!event.isComposing)doSearch()">
+        <span class="adv">高级搜索</span>
+        <button class="orange" onclick="doSearch()">搜索</button>
+      </div>
+      <div class="hot">热门：<a>山东钢结构分包</a><a>温控</a><a>交通（汽车）</a><a>石油化工</a><a>半导体</a><a>数据中心</a><a>储能</a><a>自动化</a><a>威图电子</a><a>上海甲佳智能立库</a><a>HDPE土工膜</a><a>算力新疆</a></div>
+    </div>
+
+    <!-- 筛选行 -->
+    <div class="filterbar">
+      <select><option>地区</option><option>浙江省</option><option>上海市</option><option>海南省</option></select>
+      <select><option>项目阶段</option><option>主体安装</option><option>土建施工</option><option>设备安装</option></select>
+      <select><option>投资额</option><option>1亿以上</option><option>5000万以上</option></select>
+      <select><option>热门专题</option><option>碳中和</option><option>EPC</option></select>
+      <span class="lbl">发布</span><input type="date"><span class="lbl">至</span><input type="date">
+      <span class="lbl">预计采购</span><input type="date"><span class="lbl">至</span><input type="date">
+      <div class="op"><a>保存为搜索模板</a><a>清空</a></div>
+    </div>
+
+    <!-- 结果条 -->
+    <div class="result-bar">
+      <span id="projectCount" aria-live="polite">共为您找到 4 条示例项目</span>
+      <label class="ck"><input type="checkbox"> 独家项目</label>
+      <label class="ck"><input type="checkbox"> 商机推荐</label>
+      <label class="ck"><input type="checkbox" checked> 仅查看最新版本</label>
+      <span class="more">更多 ›</span>
+    </div>
+
+    <!-- 项目卡片 -->
+    <div class="cardL" id="pQdk" data-products="消防报警 火灾自动报警 气体灭火 乘客电梯 载货电梯 综合布线 安防监控 楼宇自控" data-brands="霍尼韦尔 西门子 日立 通力 蒂森克虏伯">
+      <div class="p-title"><a onclick="gotoDetail()">青岛科技大学国重大楼建设项目</a>
+        <span class="ptag hit">正文包含</span><span class="ptag vip">VIP</span><span class="ptag trk">跟踪3</span><span class="ptag epc">教育科研</span>
+      </div>
+      <div class="p-rows">
+        <div>投资额(万元)：<b>45,000</b></div>
+        <div>进展阶段：<b>初步设计</b></div>
+        <div>发布时间：<b>2026-11-27</b></div>
+        <div>领域类型：<b>教育科研建筑</b></div>
+        <div>地区：<b>山东省青岛市</b></div>
+        <div>甲方单位：<b>青岛科技大学</b></div>
+        <div style="grid-column:1/-1">AI预测采购：<b>消防报警、电梯、综合布线、楼宇自控等设备</b></div>
+      </div>
+    </div>
+
+    <div class="cardL" id="p1" data-products="地源热泵 水地源热泵" data-brands="麦克维尔">
+      <div class="p-title"><span>海南警察学院（省综合训练基地）二期项目</span>
+        <span class="ptag hit" id="hitTag">正文包含</span><span class="ptag vip">VIP</span><span class="ptag trk">跟踪9</span><span class="ptag epc">EPC</span><span class="ptag hit">碳中和</span><span class="ptag hit">钢结构</span>
+      </div>
+      <div class="p-rows">
+        <div>投资额(万元)：<b>129244</b></div>
+        <div>进展阶段：<b>土建施工</b></div>
+        <div>发布时间：<b>2026-11-25</b></div>
+        <div>领域类型：<b>大学及高级专科院校/市政配套</b></div>
+        <div>地区：<b>海南省海口市</b></div>
+        <div>甲方单位：<b>海南警察学院（政府）/海南政法职业学院</b></div>
+        <div style="grid-column:1/-1">AI预测产品词：<b>地源热泵、水地源热泵</b> <span class="brand-hit" id="brandHit1" style="display:none">品牌库命中：麦克维尔</span></div>
+      </div>
+    </div>
+
+    <div class="cardL" id="p2" data-products="地源热泵" data-brands="克莱门特">
+      <div class="p-title"><a>浦东新区高东集镇23-3地块配套中学新建项目</a>
+        <span class="ptag hit">正文包含</span><span class="ptag vip">VIP</span><span class="ptag trk">跟踪8</span><span class="ptag hit">吸音板</span><span class="ptag hit">坡面屋</span>
+      </div>
+      <div class="p-rows">
+        <div>投资额(万元)：<b>15259</b></div>
+        <div>进展阶段：<b>主体安装</b></div>
+        <div>发布时间：<b>2026-11-25</b></div>
+        <div>领域类型：<b>中小学职业学校/车库/运动场</b></div>
+        <div>地区：<b>上海市浦东新区</b></div>
+        <div>甲方单位：<b>上海市浦东新区高东镇人民政府</b></div>
+        <div style="grid-column:1/-1">AI预测产品词：<b>地源热泵</b> <span class="brand-hit" id="brandHit2" style="display:none">品牌库命中：克莱门特</span></div>
+      </div>
+    </div>
+
+    <div class="cardL" id="p3" data-products="弱电系统集成 智能照明 摄像机 电梯" data-brands="海康威视 大华 奥的斯 正泰">
+      <div class="p-title"><a onclick="showPage('legacyDetail')">桐乡市凤凰湖智创基地项目（二）部分智能弱电工程</a>
+        <span class="ptag hit">正文包含</span><span class="ptag vip">VIP</span><span class="ptag trk">跟踪3</span><span class="ptag epc">EPC</span>
+      </div>
+      <div class="p-rows">
+        <div>投资额(万元)：<b>380700</b></div>
+        <div>进展阶段：<b>主体安装</b></div>
+        <div>发布时间：<b>2026-11-25</b></div>
+        <div>领域类型：<b>产业类项目/科研办公楼</b></div>
+        <div>地区：<b>浙江省嘉兴市</b></div>
+        <div>甲方单位：<b>凤凰湖科技城建设开发有限公司</b></div>
+        <div style="grid-column:1/-1">AI预测产品词：<b>弱电系统集成、智能照明、摄像机</b> <span class="brand-hit" id="brandHit3" style="display:none">品牌库命中：海康威视</span></div>
+      </div>
+    </div>
+
+    <div class="footer">列表页原型 · 产品词和品牌库可直接检索示例项目</div>
+  </div>
+</div>
+
+<div id="pageBid" style="display:none">
+<div class="layout">
+  <div class="nav">
+    <div class="vip">
+      <div class="vipbox"><b>中项通定制版</b><span>专属定制·联系客户经理</span></div>
+      <div class="vipbox"><b>中项网尊享版</b><span>品牌库搜索等尊享权益</span></div>
+      <div class="vipbox cur"><b>中项网标准版</b><span>基础商机检索</span></div>
+    </div>
+    <div class="grp">找商机</div>
+    <div class="it">项目信息</div>
+    <div class="it">中项采</div><div class="it on">招投标</div><div class="it">土地及前期</div>
+    <div class="grp">拓客</div>
+    <div class="it">找客户</div><div class="it">找人脉</div><div class="it">找渠道</div>
+    <div class="grp">我的</div>
+    <div class="it">目标商机</div><div class="it">海外商机</div><div class="it">CRM</div>
+  </div>
+
+  <div class="main">
+    <div class="crumb">中项网 &gt; <a onclick="showPage('list')">项目信息</a> &gt; <a>招投标</a> <span style="color:#1e6fff;margin-left:10px;cursor:pointer" onclick="showPage('list')">‹ 返回项目列表</span></div>
+
+    <div class="banner">
+      <div class="bid-tabs"><span class="on">全部公告</span><span>招标公告</span><span>中标公告</span><span>询比价/竞价</span><span>拟在建公告</span></div>
+      <div class="searchbox">
+        <div class="mode-drop">
+          <div class="mode-cur" id="modeCurBid" onclick="toggleModeBid(event)">按标题</div>
+          <div class="mode-menu" id="modeMenuBid">
+            <div class="mi" data-mode="默认" onclick="pickModeBid(this)"><span class="tick">✓</span>默认</div>
+            <div class="mi on" data-mode="按标题" onclick="pickModeBid(this)"><span class="tick">✓</span>按标题</div>
+            <div class="mi" data-mode="按招标单位" onclick="pickModeBid(this)"><span class="tick">✓</span>按招标单位</div>
+            <div class="mi" data-mode="按中标单位" onclick="pickModeBid(this)"><span class="tick">✓</span>按中标单位</div>
+            <div class="mi" data-mode="按全文" onclick="pickModeBid(this)"><span class="tick">✓</span>按全文</div>
+            <div class="mi lock prep" id="miBrandBid" data-mode="按品牌" data-vip="1" onclick="pickModeBid(this)"><span class="tick">✓</span>按品牌<span class="viplock" id="brandLockBid">⏳ 数据准备中</span></div>
+          </div>
+        </div>
+        <input id="kwBid" value="弱电" placeholder="请输入搜索关键词">
+        <span class="adv">高级搜索</span>
+        <button class="orange" onclick="doSearchBid()">搜索</button>
+      </div>
+      <div class="hot">热门：<a>智能弱电</a><a>电梯采购</a><a>配电设备</a><a>消防报警</a><a>地源热泵</a><a>实验室设备</a><a>中央空调</a><a>特种门</a></div>
+    </div>
+
+    <div class="filterbar">
+      <select><option>地区</option><option>浙江省</option><option>上海市</option></select>
+      <select><option>公告类型</option><option>招标公告</option><option>中标公告</option><option>询比价</option></select>
+      <select><option>行业</option><option>建筑</option><option>工业设备</option><option>市政</option></select>
+      <span class="lbl">发布</span><input type="date"><span class="lbl">至</span><input type="date">
+      <div class="op"><a>清空</a></div>
+    </div>
+
+    <div class="bid-count">共找到 <b>127</b> 条招投标公告（招标公告 <b>89</b> 条 · 中标公告 <b>38</b> 条）</div>
+
+    <div class="cardL">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th style="width:44%">公告名称</th><th>公告类型</th><th>发布时间</th><th>招标单位</th><th>中标单位</th><th id="bidBrandCol" style="display:none">品牌命中</th></tr></thead>
+        <tbody id="bidBody">
+          <tr><td><a>凤凰湖智创基地项目（二）部分智能弱电工程招标公告 [A3300000990090032005001]</a></td><td><span class="bid-t bt-zb">招标公告</span></td><td><a>2026-11-11</a></td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td><td class="brand" style="display:none">海康威视（正文）</td></tr>
+          <tr><td><a>凤凰湖智创基地项目（二）部分智能弱电工程中标结果公示</a></td><td><span class="bid-t bt-cj">中标公告</span></td><td><a>2026-11-06</a></td><td>凤凰湖科技城建设开发有限公司</td><td>东信网络科技股份有限公司</td><td class="brand" style="display:none">大华（中标方·成交）</td></tr>
+          <tr><td><a>凤凰湖智创基地项目电梯设备采购及安装中标结果公示</a></td><td><span class="bid-t bt-cj">中标公告</span></td><td><a>2026-10-22</a></td><td>凤凰湖科技城建设开发有限公司</td><td>西子奥的斯电梯有限公司</td><td class="brand" style="display:none">奥的斯（中标方·成交）</td></tr>
+          <tr><td><a>凤凰湖智创基地项目高低压配电设备采购招标公告</a></td><td><span class="bid-t bt-zb">招标公告</span></td><td><a>2026-09-15</a></td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td><td class="brand" style="display:none">正泰（正文）</td></tr>
+          <tr><td><a>凤凰湖智创基地项目装修工程施工中标结果公示</a></td><td><span class="bid-t bt-cj">中标公告</span></td><td><a>2026-08-30</a></td><td>凤凰湖科技城建设开发有限公司</td><td>浙江亚厦装饰股份有限公司</td><td class="brand" style="display:none">亚厦（中标方·成交）</td></tr>
+          <tr><td><a>【变更公告】凤凰湖智创基地项目人防检测服务公告</a></td><td><span class="bid-t bt-zb">招标公告</span></td><td><a>2026-11-14</a></td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td><td class="brand" style="display:none">—</td></tr>
+        </tbody>
+      </table></div>
+      <div class="card-b note">品牌命中列：尊享版按品牌搜索时展示，含正文提及/中标方成交两类命中（变体归一后口径）。</div>
+    </div>
+
+    <div class="footer">招投标列表原型 · 演示：搜索模式下拉新增「按品牌」· 与项目列表共用品牌库数据口径</div>
+  </div>
+</div>
+</div>
+
+<!-- 账户态切换（演示） -->
+<div class="role-sw">
+  <b>原型演示 · 账户态切换</b>
+  <button class="on" onclick="setRole('prep',this)">上线前·数据准备中(当前)</button>
+  <button onclick="setRole('vip',this)">尊享版客户</button>
+  <button onclick="setRole('std',this)">标准版客户</button>
+</div>
+
+<!-- 预热弹窗：品牌库数据准备中（蓝色区只放标题，白色区放2句价值描述） -->
+<div class="warm-bg" id="warmBg" onclick="hideWarm()">
+  <div class="warm" onclick="event.stopPropagation()">
+    <div class="top">
+      <span class="pulse"><span class="dot"></span>功能上线中</span>
+      <h4 id="warmTitle">品牌库搜索，即将上线</h4>
+    </div>
+    <div class="mid">
+      <p class="val" id="warmDesc"><i class="no">1</i>输入您关注的品牌（如"西门子"），一键筛出全平台提及该品牌的项目——谁在指定您的品牌、谁在用竞品一目了然。</p>
+      <p class="val" id="warmDesc2"><i class="no">2</i>谁先看到品牌商机，谁先跟进锁定订单。</p>
+    </div>
+    <div class="bot">
+      <span class="skip" onclick="hideWarm()">我知道了</span>
+    </div>
+  </div>
+</div>
+
+<!-- 升级提示 toast -->
+<div class="toast" id="toast">
+  <span class="ic">🔒</span>
+  <div class="txt"><b>升级尊享版，支持按品牌库进行搜索</b><span>基于245+品牌词库精准锁定提及您品牌的项目与公告，含中标方命中与变体归一</span></div>
+  <button class="up" onclick="alert('跳转尊享版购买/客户经理页（演示）')">升级尊享版</button>
+  <span class="x" onclick="hideToast()">✕</span>
+</div>
+</div>
+<div id="pageDetailNew" style="display:none">
+  <div style="height:42px;display:flex;align-items:center;padding:0 18px;background:#fff;border-bottom:1px solid #e5e8ef;position:sticky;top:0;z-index:100">
+    <a onclick="backToList()" style="font-size:13px;color:#1e6fff;cursor:pointer">‹ 返回项目列表</a>
+    <span style="margin-left:14px;color:#98a2b3;font-size:12px">青岛科技大学国重大楼建设项目 · 详情</span>
+  </div>
+  <iframe title="青岛科技大学国重大楼建设项目详情" src="project-detail-procurement.html?embed=1" style="display:block;width:100%;height:calc(100vh - 42px);border:0;background:#f2f4f8"></iframe>
+</div>
+<div id="pageDetail" style="display:none">
+<div class="layout">
+  <!-- 左侧图标栏 -->
+  <div class="sidebar">
+    <a onclick="backToList()">找商机</a>
+    <i>🔍</i><i>👥</i><i>🤝</i><i>🔗</i><i>⭐</i><i>🌐</i><i>📋</i><i>📈</i>
+  </div>
+
+  <div class="main">
+    <div class="crumb">中项网 &gt; <a onclick="backToList()">项目信息</a> &gt; 浙江省嘉兴市 &gt; <a>桐乡市凤凰湖智创基地项目</a> <span style="color:#1e6fff;margin-left:10px;cursor:pointer" onclick="backToList()">‹ 返回列表</span></div>
+
+    <!-- 项目头卡片 -->
+    <div class="card">
+      <div class="card-b">
+        <div class="proj-title">桐乡市凤凰湖智创基地项目 <span class="tag g">EPC总承包</span> <span class="tag e">产业类项目</span> <span class="badge-beta">AI项目解读</span></div>
+        <div class="proj-meta">浙江省嘉兴市桐乡市凤凰湖科技板块 · 校场东路以南、环南南路以北、凤凰湖大道以东 · 预算总投资 380700万元 · 当前阶段：主体安装</div>
+      </div>
+    </div>
+
+    <!-- 项目跟踪 -->
+    <div class="card">
+      <div class="card-h"><b>项目跟踪</b><div class="tl-arrow">已是最新阶段 <b>我要更新阶段</b> · 联系最新阶段 ›</div></div>
+      <div class="card-b">
+        <div class="tl" id="tl">
+          <div class="tl-node" onclick="goStage('st-1')"><div class="d">2025-11-21</div><div class="n">项目渠道</div><div class="c">—</div></div>
+          <div class="tl-node" onclick="goStage('st-2')"><div class="d">2025-12-26</div><div class="n">报批立项</div><div class="c">1个单位·2人</div></div>
+          <div class="tl-node" onclick="goStage('st-3')"><div class="d">2026-03-18</div><div class="n">勘察设计</div><div class="c">2个单位·2人</div></div>
+          <div class="tl-node" onclick="goStage('st-3')"><div class="d">2026-03-08</div><div class="n">施工招标</div><div class="c">2个单位·8+人</div></div>
+          <div class="tl-node on" onclick="goStage('st-5')"><div class="d">2026-11-25</div><div class="n">主体安装</div><div class="c">3个单位·18人</div></div>
+        </div>
+        <div class="note">提示：点击阶段节点，下钻查看该阶段的智能公告（阶段联动演示）</div>
+      </div>
+    </div>
+
+    <!-- ===== 二级导航 + Tab内容 ===== -->
+    <div class="tabwrap">
+      <div class="subnav" id="subnav">
+        <a data-tab="t1" class="on">项目进展</a>
+        <a data-tab="t2">智能公告 <span class="badge-new">NEW</span></a>
+        <a data-tab="t3">采购清单 <span class="badge-new">NEW</span></a>
+        <a data-tab="t4">AI预测采购</a>
+        <a data-tab="t5">项目介绍</a>
+        <a data-tab="t6">联系人</a>
+      </div>
+
+      <!-- ===== Tab1 项目进展（保留示意） ===== -->
+      <div class="tabpane on" id="t1">
+        <div class="card"><div class="card-b" style="line-height:2; color:#555;">
+          <b style="color:#333">2025-11-25 导期记录</b><br>
+          1. 手续/进度：该项目前期手续已办理。<br>
+          2. 项目进度：设计已完成，由上海交通大学设计研究总院、桐乡市城乡规划设计院负责。<br>
+          3. 施工情况：主体工程已完成，正在进行设备安装，由浙江一鸿建设、巨匠建设集团等负责。<br>
+          4. 设备采购：该项目大部分设备<b style="color:#1e6fff">已采购 → <a onclick="switchTab('t3')">查看采购清单</a></b><br>
+          5. 项目演化：目前未发生变动，增加了施工单位联系人及联系方式。
+        </div></div>
+      </div>
+
+      <!-- ===== Tab2 智能公告 ===== -->
+      <div class="tabpane" id="t2">
+        <div class="card">
+          <div class="disclaimer">⚠ 以下公告由系统智能匹配生成，内容可能存在偏差，数据仅供参考。品牌与阶段为规则推断口径。</div>
+          <div class="filter">
+            <input type="text" placeholder="请输入公告名称关键字">
+            <label>发布时间：从 <input type="date" style="height:28px;border:1px solid #d9e0ea;border-radius:4px;"></label>
+            <label>到 <input type="date" style="height:28px;border:1px solid #d9e0ea;border-radius:4px;"></label>
+            <button class="btn pri">搜索</button><button class="btn plain">重置</button>
+            <label style="margin-left:auto"><input type="checkbox"> 显示疑似关联</label>
+          </div>
+          <div class="chips" id="annChips">
+            <span class="chip on" data-st="all">全部 <i class="cnt">180</i></span>
+            <span class="chip" data-st="st-1">立项审批 <i class="cnt">1</i></span>
+            <span class="chip" data-st="st-2">勘察设计 <i class="cnt">23</i></span>
+            <span class="chip" data-st="st-3">招标采购 <i class="cnt">30</i></span>
+            <span class="chip" data-st="st-4">中标成交 <i class="cnt">26</i></span>
+            <span class="chip" data-st="st-5">施工履约 <i class="cnt">18</i></span>
+            <span class="chip" data-st="st-6">竣工移交 <i class="cnt">1</i></span>
+            <span class="chip" data-st="st-x" style="border-style:dashed">其他/低置信 <i class="cnt">81</i></span>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th style="width:44%">公告名称</th><th>阶段分类</th><th>发布时间</th><th>招标预算/中标金额</th><th>招标/建设单位</th><th>中标单位</th></tr></thead>
+            <tbody id="annBody">
+              <tr><td><a>【变更公告】桐乡市凤凰湖智创基地项目人防检测服务公告</a></td><td><span class="stage-t st-3">招标采购</span></td><td><a>2026-11-14</a></td><td class="dash">-</td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td></tr>
+              <tr><td><a>【交易公告】凤凰湖智创基地项目燃气检测交易公告</a></td><td><span class="stage-t st-3">招标采购</span></td><td><a>2026-11-14</a></td><td class="dash">-</td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td></tr>
+              <tr><td><a>凤凰湖智创基地项目（二）部分智能弱电工程招标公告 [A3300000990090032005001]</a></td><td><span class="stage-t st-3">招标采购</span></td><td><a>2026-11-11</a></td><td><span class="dol">480万元</span></td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td></tr>
+              <tr><td><a>凤凰湖智创基地项目（二）部分智能弱电工程中标结果公示</a> <span class="risk">⚠已纠偏: 平台类型与标题锚冲突</span></td><td><span class="stage-t st-4">中标成交</span></td><td><a>2026-11-06</a></td><td><span class="dol">462.5万元</span></td><td>凤凰湖科技城建设开发有限公司</td><td>东信网络科技股份有限公司</td></tr>
+              <tr><td><a>【招标文件公示】凤凰湖智创基地项目（二）智能弱电工程招标文件公示</a></td><td><span class="stage-t st-3">招标采购</span></td><td><a>2026-11-06</a></td><td class="dash">-</td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td></tr>
+              <tr><td><a>凤凰湖智创基地项目电梯设备采购及安装中标结果公示</a></td><td><span class="stage-t st-4">中标成交</span></td><td><a>2026-10-22</a></td><td><span class="dol">2860万元</span></td><td>凤凰湖科技城建设开发有限公司</td><td>西子奥的斯电梯有限公司</td></tr>
+              <tr><td><a>凤凰湖智创基地项目高低压配电设备采购招标公告</a></td><td><span class="stage-t st-3">招标采购</span></td><td><a>2026-09-15</a></td><td><span class="dol">3900万元</span></td><td>凤凰湖科技城建设开发有限公司</td><td class="dash">-</td></tr>
+              <tr><td><a>凤凰湖智创基地项目装修工程施工中标结果公示</a></td><td><span class="stage-t st-4">中标成交</span></td><td><a>2026-08-30</a></td><td><span class="dol">8210万元</span></td><td>凤凰湖科技城建设开发有限公司</td><td>浙江亚厦装饰股份有限公司</td></tr>
+              <tr style="color:#bbb"><td><a style="color:#8aa">××办公家具采购公告（系统匹配·疑似关联，勾选后默认隐藏）</a></td><td><span class="stage-t st-x">待人工确认</span></td><td><a>2026-06-01</a></td><td class="dash">-</td><td>—</td><td class="dash">-</td></tr>
+            </tbody>
+          </table></div>
+          <div class="card-b note">阶段分类 = 清洗引擎6枚举打标（金标验证 97.9%）；原始公告类型字段永不改写，纠偏只落 stage_conflict。<span class="badge-beta" onclick="showDoc()" style="cursor:pointer">口径说明</span></div>
+        </div>
+      </div>
+
+      <!-- ===== Tab3 采购清单 ===== -->
+      <div class="tabpane" id="t3">
+        <div class="card">
+          <div class="ribbon">采购清单</div>
+          <div class="filter">
+            <input type="text" placeholder="请输入产品或品牌关键字（多关键词用空格隔开）">
+            <label><input type="checkbox" checked> 品牌</label>
+            <label><input type="checkbox" checked> 产品</label>
+            <label>公告类型 <select><option>全部</option><option>招标公告</option><option>中标公告</option><option>询比价</option><option>成交公示</option></select></label>
+            <label><input type="checkbox"> 仅展示有品牌产品</label>
+            <button class="btn pri">搜索</button><button class="btn plain">重置</button>
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th style="width:34%">产品/服务</th><th>品牌</th><th>公告类型</th><th>发布时间</th><th title="该条真实采购是否与「AI预测采购」中的预测项匹配：✅已按预测落地中标；🔵匹配且正在招标；——无预测覆盖；⚠实际发生早于预测窗口">关联AI预测 ⓘ</th></tr></thead>
+            <tbody id="matBody">
+              <tr><td class="mat">气体探测器<span class="spec">GN80A1</span></td><td class="brand">——</td><td><span class="stage-t st-3">招标公告</span></td><td><a>2026-06-01</a></td><td class="st ing">🔵 <a>关联预测(87%)</a></td></tr>
+              <tr><td class="mat">碳钢水池</td><td class="dash">/</td><td><span class="stage-t st-3">招标公告</span></td><td><a>2026-06-01</a></td><td class="st wait">——</td></tr>
+              <tr><td class="mat">洗涤塔</td><td class="dash">/</td><td><span class="stage-t st-3">招标公告</span></td><td><a>2026-06-01</a></td><td class="st wait">——</td></tr>
+              <tr><td class="mat">电气盘柜</td><td class="brand">正泰</td><td><span class="stage-t st-4">中标公告</span></td><td><a>2026-05-20</a></td><td class="st ing">🔵 <a>关联预测(92%)</a></td></tr>
+              <tr><td class="mat">过程仪表</td><td class="brand">川仪（变体归一）</td><td><span class="stage-t st-4">中标公告</span></td><td><a>2026-05-19</a></td><td class="st wait">——</td></tr>
+              <tr><td class="mat">RO膜、树脂、UV</td><td class="dash">/</td><td><span class="stage-t st-3">招标公告</span></td><td><a>2026-05-12</a></td><td class="st wait">——</td></tr>
+              <tr><td class="mat">110kVGIS设备</td><td class="brand">平高</td><td><span class="stage-t st-4">中标公告</span></td><td><a>2026-03-03</a></td><td class="st ok">✅ <a>已按预测落地(95%)</a></td></tr>
+              <tr><td class="mat">110kV变压器</td><td class="brand">保变（中标方命中·成交）</td><td><span class="stage-t st-3">招标公告</span></td><td><a>2026-02-05</a></td><td class="st ok">✅ <a>已按预测落地(90%)</a></td></tr>
+              <tr><td class="mat">离心泵、潜水泵</td><td class="brand">凯泉</td><td><span class="stage-t st-3">招标公告</span></td><td><a>2026-05-04</a></td><td class="st ok">✅ <a>已按预测落地(85%)</a></td></tr>
+              <tr><td class="mat">地源热泵主机<span class="spec">制冷量1800kW</span></td><td class="brand">麦克维尔</td><td><span class="stage-t st-4">中标公告</span></td><td><a>2026-04-18</a></td><td class="st dev">⚠ <a>早于预测开始时间</a></td></tr>
+            </tbody>
+          </table></div>
+          <div class="card-b note">数据源：清洗引擎物料行表 + 品牌命中表（变体归一/主体排除/品类共现三防错规则）；行级置信度&lt;0.5 不展示。品牌"/"=该公告无品牌命中。</div>
+        </div>
+      </div>
+
+      <!-- ===== Tab4 AI预测采购（含对账） ===== -->
+      <div class="tabpane" id="t4">
+        <div class="card">
+          <div class="card-h"><b>AI预测采购需求</b><span class="badge-ai">AI 精准预测</span></div>
+          <div class="card-b">
+            <div class="recon">
+              <span class="seg">共预测</span><b>25</b><span>项</span>
+              <span class="seg"><i style="color:#129a4e">6</i> 已落地</span>
+              <span class="seg"><i style="color:#1e6fff">3</i> 正在招标</span>
+              <span class="seg"><i style="color:#aaa">16</i> 未开始</span>
+              <span class="seg"><i style="color:#e67e22">0</i> 预测偏差</span>
+              <span class="src">基于本项目 180 条公告智能提取对账 · 引擎口径：阶段97.9% / 品牌96.9%</span>
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>采购设备名称</th><th>预计开始</th><th>预计结束</th><th>置信度</th><th>落地状态</th><th>采购预测描述</th></tr></thead>
+              <tbody>
+                <tr style="background:#fff7f0"><td class="mat">地源热泵</td><td>2026-09-10</td><td>2026-10-25</td><td><span class="conf c-md">78%</span></td><td class="st dev">⚠ <a onclick="switchTab('t3')">预测偏差</a></td><td>夏热冬冷地区地源热泵冷热源，需在地埋换热打孔完成后安装。实际中标早于预测窗口（2026-04-18）</td></tr>
+                <tr><td class="mat">实验室设备</td><td>2026-08-15</td><td>2026-09-30</td><td><span class="conf c-hi">95%</span></td><td class="st ing">🔵 <a onclick="switchTab('t3')">正在招标</a></td><td>科研实验室核心功能单元，主体装修阶段同步完成专用设施安装</td></tr>
+                <tr><td class="mat">制冷设备/冷机组/冷凝器</td><td>2026-09-01</td><td>2026-10-15</td><td><span class="conf c-hi">92%</span></td><td class="st ok">✅ <a onclick="switchTab('t3')">已验证</a></td><td>中央空调冷源主机，主体安装中期完成主机房与管道接口预留</td></tr>
+                <tr><td class="mat">消防报警系统</td><td>2026-09-15</td><td>2026-10-30</td><td><span class="conf c-hi">96%</span></td><td class="st ok">✅ <a onclick="switchTab('t3')">已验证</a></td><td>地下42900㎡及22栋建筑按规范配置，精通风管同步安装</td></tr>
+                <tr><td class="mat">电梯</td><td>2026-09-20</td><td>2026-11-05</td><td><span class="conf c-hi">90%</span></td><td class="st ok">✅ <a onclick="switchTab('t3')">已验证</a></td><td>科研大楼、公寓等多层建筑，结构封顶后导轨安装与轿厢吊装（西子奥的斯已中标2860万）</td></tr>
+                <tr><td class="mat">高压配电柜</td><td>2026-08-20</td><td>2026-09-30</td><td><span class="conf c-md">85%</span></td><td class="st ing">🔵 <a onclick="switchTab('t3')">正在招标</a></td><td>10kV高压柜随变配电房施工进场</td></tr>
+                <tr><td class="mat">气体探测器</td><td>2026-08-10</td><td>2026-09-20</td><td><span class="conf c-md">87%</span></td><td class="st ing">🔵 <a onclick="switchTab('t3')">正在招标</a></td><td>实验室危化气体监测配套</td></tr>
+                <tr><td style="color:#999">变压器</td><td>2026-09-05</td><td>2026-10-20</td><td><span class="conf c-hi">90%</span></td><td class="st ok">✅ <a onclick="switchTab('t3')">已验证</a></td><td>110kV主变，配电工程节点设备</td></tr>
+                <tr><td style="color:#999">污水处理设备</td><td>2026-10-01</td><td>2026-11-15</td><td><span class="conf c-lo">71%</span></td><td class="st wait">⏳ 未开始</td><td>配套中水回用系统</td></tr>
+                <tr><td style="color:#999">除尘器、废气处理设备</td><td>2026-10-10</td><td>2026-11-25</td><td><span class="conf c-lo">69%</span></td><td class="st wait">⏳ 未开始</td><td>实验室废气集中处理</td></tr>
+              </tbody>
+            </table></div>
+            <div class="note">落地状态由预测项与采购清单（物料行表）尾词锚匹配离线计算：✅已验证=清单中同物料已中标/成交；🔵正在招标=清单中为招标公告；⚠偏差=实际发生时间早于预测窗口。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Tab5/6 简要占位 ===== -->
+      <div class="tabpane" id="t5">
+        <div class="card"><div class="card-b" style="color:#999; line-height:2;">项目介绍（保持现有页不动）：发布时间 2026-11-25 ｜ 预览版本 6 ｜ 项目性质 新建 ｜ 预算总投资 380700万元 ｜ 建筑面积 326900㎡ ……<br>所需设备材料（仅供参考）：主体设计-柱梁、电梯、楼宇电梯……<b style="color:#1e6fff">建议增加入口 → <a onclick="switchTab('t3')">按品牌筛选采购清单</a></b></div></div>
+      </div>
+      <div class="tabpane" id="t6">
+        <div class="card"><div class="card-b" style="color:#555; line-height:2;">
+          <b>项目联系人</b>（保持现有页）：建设单位2 · 甲方单位2 · 设计院2 · 施工单位4<br>
+          冯**（法人代表·招采部·负责招标）｜曹**（施工负责人）｜吴*（建设与施工管理）—— 桐乡市凤凰湖科技城建设开发有限公司
+        </div></div>
+      </div>
+    </div>
+
+    <div class="footer">原型 V1 · 2026-11-25 · 三模块联动演示：智能公告(阶段筛选) / 采购清单(品牌筛选) / 预测对账</div>
+  </div>
+</div>
+
+<!-- 右缘悬浮 -->
+<div class="float-r">
+  <div class="frb" onclick="showDoc()">方案说明</div>
+  <div class="frb alt">申请更新</div>
+</div>
+
+<!-- 说明弹窗 -->
+<div class="modal-bg" id="modalBg" onclick="this.classList.remove('on')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <span class="close" onclick="document.getElementById('modalBg').classList.remove('on')">✕</span>
+    <h3>改造口径说明（与方案文档一致）</h3>
+    <p><b>1. 智能公告</b>：原"招标状态"升级。分类chips=清洗引擎6阶段枚举+计数；"其他/低置信"=兜底且置信度低；勾选"显示疑似关联"才展示 stage_conflict 公告，且原始类型完整保留。</p>
+    <p><b>2. 采购清单</b>：真实公告提取的物料+品牌。公告类型筛选用原始 ann_type（用户心智），阶段不混入；品牌列含变体归一与"成交"标记；行级置信度&lt;0.5不展示。</p>
+    <p><b>3. 预测对账</b>：预测项与物料行表按尾词锚（60+白名单词典）离线匹配，预测表加"落地状态"列+顶部对账条；采购清单反向标"AI预测命中"。匹配逻辑复用 dicts/ 词典，改动需重跑 harness 不退化。</p>
+    <p><b>研发落地</b>：M1 智能公告(1周) → M2 采购清单(1-2周) → M3 对账(2周)。无新表，引擎四张表直接支撑；新增3个只读接口。</p>
+  </div>
+</div>
+</div>
+<script>
+// Tab 切换
+  const navs = document.querySelectorAll('#subnav a');
+  function switchTab(id){
+    navs.forEach(a=>a.classList.toggle('on', a.dataset.tab===id));
+    document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('on', p.id===id));
+    window.scrollTo({top:document.querySelector('.tabwrap').offsetTop-60, behavior:'smooth'});
+  }
+  navs.forEach(a=>a.addEventListener('click',()=>switchTab(a.dataset.tab)));
+
+  // 智能公告 chips 筛选（演示：按行内阶段标签过滤）
+  const chips = document.querySelectorAll('#annChips .chip');
+  chips.forEach(c=>c.addEventListener('click',()=>{
+    chips.forEach(x=>x.classList.remove('on')); c.classList.add('on');
+    const st=c.dataset.st;
+    document.querySelectorAll('#annBody tr').forEach(tr=>{
+      const tag=tr.querySelector('.stage-t');
+      const hit = st==='all' || (tag && tag.classList.contains(st));
+      tr.style.display = hit?'':'none';
+    });
+  }));
+
+  // 项目跟踪 → 智能公告阶段联动
+  function goStage(st){
+    switchTab('t2');
+    const target=document.querySelector(`#annChips .chip[data-st="${st}"]`);
+    if(target) target.click();
+  }
+
+  function showDoc(){ document.getElementById('modalBg').classList.add('on'); }
+const cur = document.getElementById('modeCur');
+  const menu = document.getElementById('modeMenu');
+  const toast = document.getElementById('toast');
+  let role = 'prep'; // prep=上线前数据准备中(当前) vip=尊享 std=标准
+
+  function toggleMode(e){ e.stopPropagation(); menu.classList.toggle('on'); }
+  document.addEventListener('click', ()=>menu.classList.remove('on'));
+  menu.addEventListener('click', e=>e.stopPropagation());
+
+  function pickMode(el){
+    menu.querySelectorAll('.mi').forEach(m=>m.classList.remove('on'));
+    el.classList.add('on');
+    cur.textContent = el.dataset.mode;
+    hideMenu();
+    document.getElementById('kw').focus();
+  }
+  function hideMenu(){ menu.classList.remove('on'); }
+
+  // ===== 预热弹窗（数据准备中，按场景换文案） =====
+  const WARM_COPY = {
+    proj: {
+      d1: '输入您关注的品牌（如"西门子"），一键筛出全平台提及该品牌的项目——谁在指定您的品牌、谁在用竞品一目了然。',
+      d2: '谁先看到品牌商机，谁先跟进锁定订单。'
+    },
+    bid: {
+      d1: '按品牌直接定位提及您品牌的招标与中标公告——客户采购动向、竞对中标足迹第一时间掌握。',
+      d2: '公告一发布就看见您品牌的名字，抢占跟进先机。'
+    }
+  };
+  function showWarm(ctx){
+    const c = WARM_COPY[ctx] || WARM_COPY.proj;
+    document.getElementById('warmDesc').innerHTML = '<i class="no">1</i>'+c.d1;
+    document.getElementById('warmDesc2').innerHTML = '<i class="no">2</i>'+c.d2;
+    document.getElementById('warmBg').classList.add('on');
+  }
+  function hideWarm(){ document.getElementById('warmBg').classList.remove('on'); }
+
+  function showUpgradeToast(el){
+    hideMenu();
+    toast.classList.add('on');
+    el.style.background='#fff5df'; setTimeout(()=>el.style.background='',400);
+  }
+  function hideToast(){ toast.classList.remove('on'); }
+
+  function setRole(r, btn){
+    role = r;
+    document.querySelectorAll('.role-sw button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('accTag').textContent = r==='vip' ? '👤 尊享版客户' : (r==='std' ? '👤 标准版客户' : '👤 内测账户');
+    applyLockUI();
+  }
+
+  const miBrandBid = document.getElementById('miBrandBid');
+  function applyLockUI(){
+    miBrandBid.classList.toggle('lock',role!=='vip');
+    miBrandBid.classList.toggle('prep',role==='prep');
+    miBrandBid.querySelector('.viplock').textContent=
+      role==='vip'?'尊享版':role==='prep'?'⏳ 数据准备中':'🔒 尊享专享';
+  }
+  applyLockUI();
+
+  // ===== 招投标列表页交互 =====
+  const curBid = document.getElementById('modeCurBid');
+  const menuBid = document.getElementById('modeMenuBid');
+  function toggleModeBid(e){ e.stopPropagation(); menuBid.classList.toggle('on'); }
+  menuBid.addEventListener('click', e=>e.stopPropagation());
+  document.addEventListener('click', ()=>menuBid.classList.remove('on'));
+
+  function pickModeBid(el){
+    if (el===miBrandBid && role==='prep'){ menuBid.classList.remove('on'); showWarm('bid'); return; }
+    if (el.dataset.vip && role==='std'){ menuBid.classList.remove('on'); showUpgradeToast(el); return; }
+    document.querySelectorAll('#modeMenuBid .mi').forEach(m=>m.classList.remove('on'));
+    el.classList.add('on');
+    curBid.textContent = el.dataset.mode;
+    menuBid.classList.remove('on');
+    const isBrand = el.dataset.mode==='按品牌';
+    document.getElementById('kwBid').value = isBrand ? '海康威视' : '弱电';
+    document.getElementById('bidBrandCol').style.display = isBrand?'':'none';
+    document.querySelectorAll('#bidBody tr td:last-child').forEach(td=>td.style.display=isBrand?'':'none');
+  }
+  function doSearchBid(){
+    if (miBrandBid.classList.contains('on') && role!=='vip'){ role==='prep'?showWarm('bid'):showUpgradeToast(miBrandBid); return; }
+    alert('搜索（演示）：'+curBid.textContent+' · '+document.getElementById('kwBid').value);
+  }
+
+  function doSearch(){
+    const words=document.getElementById('kw').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const mode=cur.textContent;
+    let count=0;
+    document.querySelectorAll('#pageList .cardL[data-products]').forEach(card=>{
+      const scope=mode==='按品牌库'?card.dataset.brands:
+        mode==='按产品词'||mode==='按所需设备'?card.dataset.products:
+        mode==='按标题'?card.querySelector('.p-title a, .p-title span').textContent:
+        card.textContent+' '+card.dataset.products;
+      const hit=words.every(word=>scope.toLowerCase().includes(word));
+      card.hidden=!hit;
+      if(hit)count++;
+      card.querySelector('.brand-hit')?.style.setProperty('display',hit&&mode==='按品牌库'&&words.length?'':'none');
+    });
+    document.getElementById('projectCount').textContent=count?
+      '共为您找到 '+count+' 条示例项目':'未找到匹配的示例项目';
+  }
+</script>
+</body>
+</html>

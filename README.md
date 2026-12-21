@@ -5,6 +5,7 @@
 通过左侧「原型导航」切换：
 
 - [智能体意图路由](https://dream00neal-ui.github.io/zxw_test/)（默认首页）— 输入自然语言后，先识别意图，再决定查询哪个数据库。保留原有工业建筑案例、互动演示和路由规则。
+- [项目列表 · 品牌筛选 + 详情](./project-list-brand-filter.html) — 按产品词/品牌库筛选项目；点击青岛科技大学项目进入详情，可查看AI预测采购、采购清单、关联公告。
 - [AI 搜索顾问](https://dream00neal-ui.github.io/zxw_test/ai-keyword-agent-prototype.html#chat) — 在右侧对话中发送业务描述并连续追问，分别复制标题词、产品词到左侧独立检索。回答与项目检索均使用示例数据，不调用线上百炼应用。
 
 以下为智能体意图路由原型（V0.3）的设计说明。
